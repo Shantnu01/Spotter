@@ -1,3 +1,6 @@
+
+
+
 def get_exercises():
     return [
         "Squats",
@@ -5,4 +8,6 @@ def get_exercises():
         "Biceps Curls (Dumbbell)",
         "Shoulder Press",
         "Lunges",
+        "Pull-ups",
+        "Vertical Jumps",
     ]
