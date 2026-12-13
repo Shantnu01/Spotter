@@ -1,0 +1,3 @@
+
+class ActiveWorkoutExistsError(Exception):
+    pass
