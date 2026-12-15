@@ -19,6 +19,7 @@ def get_user(username: str):
 
 def create_user(username: str):
     connection = sqlite3.connect(DB_PATH, timeout=5.0)
+    connection.row_factory = sqlite3.Row
     try:
         cursor = connection.execute(
             "INSERT INTO users (username) VALUES (?)",

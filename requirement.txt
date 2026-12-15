@@ -1,2 +1,7 @@
-fastapi
-uvicorn
+fastapi==0.168.0
+uvicorn==0.56.0
+pydantic==2.14.4
+opencv-python==5.1.0.95
+mediapipe==1.4.0
+numpy==2.5.5
+aiortc==1.17.2

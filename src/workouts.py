@@ -46,6 +46,9 @@ def start_workout(
                 "completed_sets": 0,
                 "current_set_reps": 0,
             },
+            "form": {
+                "pose_detected": False,
+            },
         }
         _active_workouts[session_token] = workout
         event = {
@@ -80,7 +83,10 @@ def end_workout(session_token: str, workout_id: str) -> dict | None:
 
 
 def apply_metrics(
-    session_token: str, workout_id: str, total_reps: int
+    session_token: str,
+    workout_id: str,
+    total_reps: int,
+    form: dict | None = None,
 ) -> dict[str, int] | None:
     events_to_emit: list[dict] = []
     with _get_session_lock(session_token):
@@ -116,6 +122,8 @@ def apply_metrics(
             "completed_sets": completed_sets,
             "current_set_reps": current_set_reps,
         }
+        if form is not None:
+            workout["form"] = form.copy()
         progress_copy = workout["progress"].copy()
 
         if new_sets > 0:
@@ -149,4 +157,37 @@ def apply_metrics(
         emit_event(event)
 
     return progress_copy
-          
+
+
+def get_active_workout(session_token,workout_id):
+    with _get_session_lock(session_token):
+        workout = _active_workouts.get(session_token)
+        if workout is None or workout["workout_id"] != workout_id:
+                    return None
+        else :
+            return workout
+
+
+def set_pose_not_detected(session_token: str, workout_id: str) -> None:
+    with _get_session_lock(session_token):
+        workout = _active_workouts.get(session_token)
+        if workout is None or workout["workout_id"] != workout_id:
+            return
+        form = workout.get("form", {}).copy()
+        form["pose_detected"] = False
+        workout["form"] = form
+
+
+def get_workout_snapshot(session_token: str, workout_id: str) -> dict | None:
+    with _get_session_lock(session_token):
+        workout = _active_workouts.get(session_token)
+        if workout is None or workout["workout_id"] != workout_id:
+            return None
+        return {
+            "progress": workout["progress"].copy(),
+            "form": workout.get("form", {"pose_detected": False}).copy(),
+        }
+            
+        
+   
+

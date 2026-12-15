@@ -1,17 +1,19 @@
 
+import asyncio
 import os
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from contextlib import asynccontextmanager
 from database.db import init_db
 from database.user import get_user,create_user
 from .session import get_session_user,create_session
 from .exercises import get_exercises
-from .workouts import start_workout, end_workout
+from .workouts import start_workout, end_workout, get_active_workout, get_workout_snapshot
 from error.ActiveWorkout import ActiveWorkoutExistsError
 from database.history import get_daily_history
 from schemas.session import SessionRequest
+from schemas.webrtc import WebRTCOfferRequest
 from schemas.workout import WorkoutPlanRequest
-
+from .webrtc import accept_offer, close_workout_peer
 @asynccontextmanager
 async def lifespan(app:FastAPI):
   init_db()
@@ -81,7 +83,7 @@ def list_excersises():
 
 
 @app.post("/workouts/{workout_id}/end")
-def finish_workout(
+async def finish_workout(
     workout_id: str,
     session: tuple[str, int] = Depends(require_session),
 ) -> dict[str, str]:
@@ -90,6 +92,7 @@ def finish_workout(
     if removed_workout is None:
         raise HTTPException(status_code=404, detail="Workout not found")
 
+    await close_workout_peer(workout_id)
     return {"workout_id": removed_workout["workout_id"], "status": "ended"}
 
   
@@ -102,7 +105,68 @@ def list_workout_history(
     return get_daily_history(user_id)
 
 
+@app.post("/workouts/{workout_id}/webrtc/offer")
+async def on_webrtc(
+    workout_id: str,
+    body: WebRTCOfferRequest,
+    session: tuple[str, int] = Depends(require_session),
+) -> dict[str, str]:
+    token, _ = session
+    worker = get_active_workout(token, workout_id)
+    if worker is None:
+        raise HTTPException(status_code=404, detail="Workout not found")
 
+    return await accept_offer(body.sdp, token, workout_id, worker["plan"]["exercise"])
+
+
+@app.websocket("/workouts/{workout_id}/events")
+async def workout_events(websocket: WebSocket, workout_id: str) -> None:
+    token = websocket.cookies.get("session_token")
+    if token is None:
+        await websocket.close(code=1008)
+        return
+
+    user_id = get_session_user(token)
+    if user_id is None:
+        await websocket.close(code=1008)
+        return
+
+    snapshot = get_workout_snapshot(token, workout_id)
+    if snapshot is None:
+        await websocket.close(code=1008)
+        return
+
+    await websocket.accept()
+    try:
+        await websocket.send_json(
+            {
+                "type": "workout_progress",
+                "progress": snapshot["progress"],
+                "form": snapshot["form"],
+            }
+        )
+        last_snapshot = snapshot
+
+        while True:
+            await asyncio.sleep(0.25)
+            current = get_workout_snapshot(token, workout_id)
+            if current is None:
+                await websocket.close(code=1000)
+                return
+            if current != last_snapshot:
+                await websocket.send_json(
+                    {
+                        "type": "workout_progress",
+                        "progress": current["progress"],
+                        "form": current["form"],
+                    }
+                )
+                last_snapshot = current
+    except WebSocketDisconnect:
+        return
+
+   
+   
 
 
 

@@ -1,0 +1,107 @@
+# Project Progress Log
+
+## Phase 2 — End-Workout & `/exercises` Fixes
+- **What we did:** Fixed the `POST /workouts/{workout_id}/end` route and `/exercises` response keys.
+- **What we changed:**
+  - `src/main.py`: Changed `workout_id: int` → `str`, return type `-> dict[str, str]`, passed `(token, workout_id)` to `end_workout`, returned `{"workout_id": removed_workout["workout_id"], "status": "ended"}`, updated 404 detail to `"Workout not found"`, and fixed `excercises`/`excercise` → `exercises`/`exercise`.
+  - `src/workouts.py`: Updated `end_workout(session_token, workout_id)` to verify `workout_id` under lock before popping.
+- **Why:** UUID string IDs failed with `422`, `end_workout` could end a workout even with a mismatched URL ID, and `/exercises` had key typos.
+
+---
+
+## Phase 3, Step 1 — Calculate Workout Progress
+- **What we did:** Fixed `apply_metrics(session_token, workout_id, total_reps)` to track sets and current-set reps safely.
+- **What we changed:**
+  - `src/workouts.py`: Guarded `divmod(total_reps, reps_per_set)` on positive `sets` and `reps_per_set`, removed the cap blocking updates past target sets, and returned `workout["progress"].copy()`.
+- **Why:** Prevented `ZeroDivisionError` on zero targets, ensured `total_reps` always updates, and avoided exposing internal mutable state outside the lock.
+
+---
+
+## Phase 3, Step 2 — Save Completed Sets to SQLite
+- **What we did:** Persisted newly completed sets and elapsed set duration to SQLite.
+- **What we changed:**
+  - `database/db.py`: Added the `exercises` table (`id`, `user_id` referencing `users.id`, `exercise_name`, `reps`, `sets`, `time`, `created_at`).
+  - `database/history.py`: Created `record_completed_sets()` with parameterized SQL and `finally: connection.close()`.
+  - `src/workouts.py`: Initialized `last_saved_sets = 0` and `set_started_at = time.monotonic()` in `start_workout()`; in `apply_metrics()`, saved `new_sets` and updated `last_saved_sets` + timer only after DB commit succeeds.
+- **Why:** Records durable workout history in SQLite and allows retrying if a database write fails.
+
+---
+
+## Phase 3, Step 3 — Expose Workout History
+- **What we did:** Added `GET /workout-history` grouped by exercise and date for the session user.
+- **What we changed:**
+  - `database/history.py`: Implemented `get_daily_history(user_id)` using `SUM()` and `GROUP BY exercise_name, DATE(created_at)` ordered newest date first, then exercise name.
+  - `src/main.py`: Fixed `list_workout_history()` to read `request.cookies.get("session_token")`, raise `401` on missing/invalid token, and return `get_daily_history(user_id)`.
+- **Why:** Lets the frontend display daily per-exercise totals scoped to the authenticated session.
+
+---
+
+## Phase 3, Step 4 — Emit Workout Events
+- **What we did:** Emitted structured lifecycle events (`workout_started`, `set_completed`, `workout_completed`).
+- **What we changed:**
+  - `src/workout_events.py`: Implemented `emit_event(event)` to log and print each event.
+  - `src/workouts.py`: Emitted `workout_started` after storing the workout, `set_completed` with `new_sets` after SQLite commit, `workout_completed (target_reached)` once via `target_completion_emitted`, and `workout_completed (manual_end)` in `end_workout()`.
+- **Why:** Provides an ordered event stream for downstream consumers (and debugging) without duplicate target cues.
+
+---
+
+## Refactoring — Schemas, Auth Dependency & Bottleneck Fixes
+- **What we did:** Extracted Pydantic schemas, deduplicated session checks, and removed concurrency/SQLite bottlenecks.
+- **What we changed:**
+  - `schemas/session.py`, `schemas/workout.py`, `schemas/webrtc.py`: Centralized `SessionRequest`, `WorkoutPlanRequest`, and `WebRTCOfferRequest`.
+  - `src/main.py`: Added `Depends(require_session)` for protected routes and made `secure` cookie flag configurable via `COOKIE_SECURE`.
+  - `src/workouts.py`: Switched to per-session locks (`_get_session_lock`) and emitted events outside locks.
+  - `database/db.py`, `database/user.py`, `database/history.py`: Enabled SQLite `PRAGMA journal_mode=WAL;`, `timeout=5.0`, and `idx_exercises_user_date` index.
+  - `src/session.py`: Added 1-hour TTL expiration cleanup on session tokens.
+- **Why:** Eliminates cross-user lock contention, `database is locked` errors, slow history scans, unbounded session memory growth, and local HTTP cookie drops.
+
+---
+
+## Phase 4 (Steps 1–6) — Pose Processing & Exercise Detectors
+- **What we did:** Built the MediaPipe pose pipeline and detectors for all 7 exercises.
+- **What we changed:**
+  - `src/detectors/base_exercise.py`: Added `BaseExercise` (`calculate_angle`, `get_point`).
+  - `src/detectors/squat.py`, `pushup.py`, `biceps_curl.py`, `shoulder_press.py`, `pullup.py`, `jump.py`, `lunges.py`: Implemented rep counting, visibility gating, and form checks for each exercise.
+  - `src/detectors/__init__.py` & `src/exercises.py`: Added `get_detector(exercise_name)` and `"Pull-ups"` / `"Vertical Jumps"` to `get_exercises()`.
+  - `test_local_pipeline.py` & `.gitignore`: Connected `PoseProcessor` → `get_detector()` → `apply_metrics()` for local testing and ignored the test script in Git.
+- **Why:** Converts raw webcam landmarks into accurate per-exercise rep counts and form feedback.
+
+---
+
+## Phase 5, Step 1 — Receive Webcam Video via WebRTC
+- **What we did:** Added `aiortc` signaling and verified incoming webcam video frames in FastAPI.
+- **What we changed:**
+  - `requirement.txt`: Added `aiortc==1.17.2`.
+  - `src/webrtc.py`: Fixed `accept_offer(sdp)` (`iceServers=[]`, `dict[str, str]`) and registered the incoming video track handler.
+  - `src/workouts.py`: Added `get_active_workout(session_token, workout_id)`.
+  - `src/main.py`: Added `POST /workouts/{workout_id}/webrtc/offer` validating session + active workout before returning the WebRTC answer.
+- **Why:** Establishes a peer-to-peer WebRTC connection from the browser to FastAPI.
+
+---
+
+## Phase 5, Step 2 — Process & Return Live Annotated Video
+- **What we did:** Processed incoming WebRTC frames through MediaPipe + `SquatDetector` and streamed annotated video back.
+- **What we changed:**
+  - `src/webrtc.py`: Added `WorkoutVideoTrack` (using `asyncio.to_thread` and preserving `pts`/`time_base`), `process_frame(image)` with strictly increasing `timestamp_ms`, `apply_metrics(...)`, OpenCV landmark/`Reps: N` overlay, and `pose_processor.close()` on track end.
+  - `src/main.py`: Passed `(body.sdp, token, workout_id)` into `accept_offer()`.
+- **Why:** Offloads blocking pose/CV work from the event loop and sends real-time visual feedback back to the browser.
+
+---
+
+## Phase 5, Step 3 — Send Live Progress over WebSocket
+- **What we did:** Added a WebSocket endpoint pushing workout progress and form snapshots to the browser.
+- **What we changed:**
+  - `src/workouts.py`: Added `form` tracking (`pose_detected`), optional `form` param on `apply_metrics()`, `set_pose_not_detected()`, and `get_workout_snapshot()`.
+  - `src/webrtc.py`: Passed `form` metrics into `apply_metrics()` and called `set_pose_not_detected()` when no pose is found.
+  - `src/main.py`: Added `@app.websocket("/workouts/{workout_id}/events")` validating session/workout before `accept()`, sending the initial snapshot immediately, polling every `250 ms` on changes, and closing on disconnect or workout end.
+- **Why:** Lets the browser update separate UI elements for reps, sets, and form status in real time without polling over HTTP.
+
+
+---
+
+## Phase 5, Step 4 — Close Live Connections Cleanly
+- **What we did:** Tracked active WebRTC peers per `workout_id`, ensured thread-safe `PoseProcessor` teardown, and hooked cleanup into `POST /workouts/{workout_id}/end`.
+- **What we changed:**
+  - `src/webrtc.py`: Added `_active_peers`, `close_workout_peer(workout_id)`, and a `frame_lock` + `pose_closed` guard so `pose_processor.close()` runs in `asyncio.to_thread` only after any in-flight `process_frame()` finishes; wired cleanup into `@track.on("ended")`, `on_connection_state_change`, and `except Exception`.
+  - `src/main.py`: Made `finish_workout` `async def` and called `await close_workout_peer(workout_id)` after `end_workout()` releases the workout lock.
+- **Why:** Prevents orphaned camera streams, MediaPipe memory leaks, and thread-safety crashes when ending a workout early or closing the browser track.

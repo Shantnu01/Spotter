@@ -5,3 +5,4 @@ data.db
 data.db-shm
 data.db-wal
 .env
+test_local_pipeline.py
