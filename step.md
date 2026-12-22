@@ -105,3 +105,21 @@
   - `src/webrtc.py`: Added `_active_peers`, `close_workout_peer(workout_id)`, and a `frame_lock` + `pose_closed` guard so `pose_processor.close()` runs in `asyncio.to_thread` only after any in-flight `process_frame()` finishes; wired cleanup into `@track.on("ended")`, `on_connection_state_change`, and `except Exception`.
   - `src/main.py`: Made `finish_workout` `async def` and called `await close_workout_peer(workout_id)` after `end_workout()` releases the workout lock.
 - **Why:** Prevents orphaned camera streams, MediaPipe memory leaks, and thread-safety crashes when ending a workout early or closing the browser track.
+
+
+---
+
+## Future Planning — Competitive Gym Rooms (`plan_future.md`)
+- **What we did:** Designed and documented the post-Frontend/LangGraph Competitive Gym Rooms architecture.
+- **What we changed:**
+  - `plan_future.md`: Created future roadmap covering LiveKit SFU media routing, client-side MediaPipe + server-side `get_detector()` scoring, Trainer vs. Friends modes, 6-char invite codes, form-weighted leaderboard, audio ducking, and SQLite persistence.
+- **Why:** Captures all architectural decisions before moving into LangGraph and Frontend work while keeping solo mode untouched.
+
+
+---
+
+## LangGraph Coach — Demo Script (`src/coach/demo.py`)
+- **What we did:** Added a `coach_graph.invoke(...)` demo covering milestone events, form issues (first cue, cooldown active, cooldown passed), and normal form.
+- **What we changed:**
+  - `src/coach/demo.py`: Imported `coach_graph` from `.graph` and added `run_demo()` exercising all 5 graph paths while preserving existing commented examples.
+- **Why:** Verifies the full LangGraph `find_form_issue → decide_whether_to_speak → route_feedback → generate_feedback → synthesize_audio` flow end to end.
