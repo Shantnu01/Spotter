@@ -123,3 +123,14 @@
 - **What we changed:**
   - `src/coach/demo.py`: Imported `coach_graph` from `.graph` and added `run_demo()` exercising all 5 graph paths while preserving existing commented examples.
 - **Why:** Verifies the full LangGraph `find_form_issue → decide_whether_to_speak → route_feedback → generate_feedback → synthesize_audio` flow end to end.
+
+
+---
+
+## Coach Step 7 — Standalone Session Runner & Pytest Suite
+- **What we did:** Added per-session cooldown tracking with stale-session TTL cleanup and verified cooldowns, session isolation, Groq/gTTS failure fallbacks, and session cleanup with `pytest`.
+- **What we changed:**
+  - `src/coach/graph.py`: Fixed `synthesize_audio` fallback to return `b""` cleanly on error.
+  - `src/coach/runner.py`: Added `run_coach_event`, `set_last_spoken` (with `STALE_SECONDS = 3600` TTL sweep), and `clear_session`.
+  - `tests/test_coach.py`: Added 5 pytest unit tests with mocked Groq and `gTTS`.
+- **Why:** Ensures the standalone coach handles multi-session cooldowns safely and never crashes if Groq or `gTTS` fails before plugging it into FastAPI (Step 8).
