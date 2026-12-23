@@ -105,3 +105,274 @@
   - `src/webrtc.py`: Added `_active_peers`, `close_workout_peer(workout_id)`, and a `frame_lock` + `pose_closed` guard so `pose_processor.close()` runs in `asyncio.to_thread` only after any in-flight `process_frame()` finishes; wired cleanup into `@track.on("ended")`, `on_connection_state_change`, and `except Exception`.
   - `src/main.py`: Made `finish_workout` `async def` and called `await close_workout_peer(workout_id)` after `end_workout()` releases the workout lock.
 - **Why:** Prevents orphaned camera streams, MediaPipe memory leaks, and thread-safety crashes when ending a workout early or closing the browser track.
+
+
+---
+
+## Phase 6 — Standalone Editorial Frontend (`SPOTTER`)
+- **What we did:** Built the standalone Awwwards-grade React 19 + TypeScript + Tailwind CSS + GSAP + Lenis frontend inside `frontend/` with Editorial Obsidian & Warm Stone styling, local curated royalty-free fitness photography, and a mock/live service layer aligned to the FastAPI backend.
+- **What we changed:**
+  - `frontend/`: Scaffolded Vite React TypeScript app (`vite.config.ts`, `index.html`, `src/index.css`).
+  - `frontend/public/media/`: Downloaded 10 royalty-free gym & movement photos (`hero-gym.jpg`, `squat.jpg`, `pushup.jpg`, `curl.jpg`, `press.jpg`, `lunges.jpg`, `pullup.jpg`, `jump.jpg`, `studio-interior.jpg`, `spotter-session.jpg`).
+  - `frontend/src/types/api.ts`, `frontend/src/services/apiClient.ts`, `frontend/src/services/mockEngine.ts`: Added exact TypeScript contracts and mock engine mirroring `/sessions`, `/exercises`, `/workouts`, `/workouts/{id}/end`, `/workout-history`, `/workouts/{id}/webrtc/offer`, and `WS /workouts/{id}/events`.
+  - `frontend/src/components/` & `frontend/src/pages/`: Built `SmoothScrollProvider`, `Navbar`, `MagneticButton`, `LandingPage` (5 GSAP/Lenis editorial sections), `StudioPage`, and `HistoryPage`.
+- **Why:** Delivers a zero-AI-slop, high-craft frontend ready to connect to the FastAPI backend later via `VITE_API_MODE=live`.
+
+
+---
+
+## Phase 6, Polish — Heavyweight Block Typography & Contrast Background Architecture
+- **What we did:** Upgraded all display typography to `Syne 800` uppercase block lettering + `Space Grotesk 700`, introduced the Architectural Dark (`#0B0B0C`) + Warm Alabaster (`#F4F1EA`) contrast rhythm with vertical column grid lines and bronze studio spotlight glow, and rewrote landing copy for athletic authority.
+- **What we changed:**
+  - `frontend/index.html` & `frontend/src/index.css`: Replaced serif display font with `Syne` (700/800) and `Space Grotesk` (600/700); added `.font-block`, `.font-grotesk-bold`, `.bg-arch-grid-dark`, `.bg-arch-grid-light`, and `.bg-studio-glow`.
+  - `frontend/src/data/movements.ts` & `frontend/src/components/landing/*`: Updated all 5 landing sections (`HeroSection`, `ManifestoSection`, `PinnedMovementsSection`, `KineticStripSection`, `StudioTiersFooter`) with heavy block lettering, high-contrast dark/alabaster alternation, and athletic copy.
+  - `frontend/src/pages/StudioPage.tsx` & `frontend/src/pages/HistoryPage.tsx`: Aligned headings and backgrounds with `.font-block` and `.bg-arch-grid-dark.bg-studio-glow`.
+- **Why:** Delivers the bold, architectural block-lettering presence and rich background depth requested from the reference sites.
+
+
+---
+
+## Phase 6, Upgrade — Awwwards Navbar Overlay, Upscaled Typography & Dedicated White Mode UI
+- **What we did:** Added a floating architectural Navbar with a GSAP full-screen menu overlay, upscaled all body copy and labels to `Space Grotesk` (`17px–20px` body, `12px–13px` bold labels), and built a completely separate White / Bright Mode UI (`ivory`) inspired by Vita & Essor Fitness.
+- **What we changed:**
+  - `frontend/src/context/ThemeContext.tsx`: Added `'obsidian' | 'ivory'` theme state persisted in `localStorage`.
+  - `frontend/src/components/Navbar.tsx`: Replaced static inline links with a 3-control floating bar (`SPOTTER` wordmark + Theme Toggle + `STUDIO` CTA + `MENU` button) and a GSAP `clipPath` full-screen menu overlay with oversized block links and live hover image previews.
+  - `frontend/src/index.css` & `frontend/src/components/landing/*`: Added `.font-body-lg`, `.text-label-bold`, `.daylight-photo`, and upscaled Dark Mode body copy and movement metric pills.
+  - `frontend/src/components/light/LightLandingView.tsx` & `frontend/src/pages/LandingPage.tsx`: Built the dedicated White Mode layout (`#FAF8F4` Warm Ivory, `#FFFFFF` gallery cards, `#C45B3B` Burnt Clay accents, Split-Screen Hero, Swiss Movement Gallery Grid, Daylight Diptych, and Light Tiers Footer).
+  - `frontend/src/pages/StudioPage.tsx` & `frontend/src/pages/HistoryPage.tsx`: Made both pages fully theme-aware with upscaled typography.
+- **Why:** Delivers an Awwwards-caliber navigation overlay, effortless readability across all text tiers, and a genuinely distinct editorial White Mode experience.
+
+
+---
+
+## Phase 6, Scroll Choreography — Phive, Vita & Fit-Song Scroll Upgrades
+- **What we did:** Upgraded scroll-driven animations and info-block reveals across both Dark Mode and White Mode while keeping the Navbar, typography, and color palettes unchanged.
+- **What we changed:**
+  - `frontend/src/components/ScrollProgressBar.tsx` & `SmoothScrollProvider.tsx`: Added a global 2px GSAP ScrollTrigger progress hairline at the top edge.
+  - `frontend/src/components/landing/PinnedMovementsSection.tsx`: Added Phive-style `clipPath` curtain transitions, vertical index progress rail (`01 → 07`), hairline draw-ins (`scaleX: 0 → 1`), and info-block entrance reveals.
+  - `frontend/src/components/landing/KineticStripSection.tsx`: Added dual opposing kinetic marquees and `clipPath` + parallax diptych frames.
+  - `frontend/src/components/landing/StudioTiersFooter.tsx`: Added staggered tier card reveals and masked footer wordmark rise.
+  - `frontend/src/components/light/LightLandingView.tsx`: Added hero photo/telemetry counter-parallax, `clipPath` card media reveals, diptych aperture wipes, and staggered tier/footer reveals.
+- **Why:** Brings Phive, Vita, and Fit-Song kinetic polish to every scroll-triggered info block across both themes.
+
+
+---
+
+## Phase 6, Narrative & Cursor — `fit-song.jp` & `history.jailhouselawyers.org` Upgrades
+- **What we did:** Added a contextual GSAP `CustomCursor`, a pinned horizontal 4-chapter `ScrollStorySection` in Dark Mode, and a Swiss editorial top masthead rail in Bright Mode.
+- **What we changed:**
+  - `frontend/src/components/CustomCursor.tsx` & `SmoothScrollProvider.tsx`: Added GSAP `quickTo` circular cursor that morphs into labeled pills (`STORY`, `VIEW`, `TRAIN`, `STUDIO`) over interactive frames.
+  - `frontend/src/components/landing/ScrollStorySection.tsx` & `LandingPage.tsx`: Added a pinned 4-chapter horizontal scroll story (`01 CALIBRATION`, `02 DEPTH`, `03 SYMMETRY`, `04 ARCHIVE`) with clickable chapter jump pills and live progress bar.
+  - `frontend/src/components/light/LightLandingView.tsx`: Added the `ISSUE 01 — ATHLETIC FORM LAB` Swiss editorial top masthead rail and `data-cursor` hooks.
+- **Why:** Delivers the tactile cursor motion, chaptered horizontal scrollytelling, and editorial masthead polish inspired by `fit-song.jp` and `history.jailhouselawyers.org`.
+
+
+---
+
+## Phase 6, Preloader & White Mode Redesign — `eatnaked.co` & `history.jailhouselawyers.org`
+- **What we did:** Added an `eatnaked.co`-inspired fitness preloader and redesigned the White Mode hero & movement gallery into a centered architectural hero + pinned horizontal scroll showcase.
+- **What we changed:**
+  - `frontend/src/components/Preloader.tsx` & `App.tsx`: Built a `000% → 100%` athletic counter & rotating cue preloader with a GSAP curtain wipe.
+  - `frontend/src/components/light/LightLandingView.tsx`: Replaced the split hero & 3-col grid with a centered `PRECISION BUILT FOR STRENGTH.` architectural centerpiece hero + expanding daylight stage, and a pinned horizontal scroll gallery (`01`–`07`) with clickable pills and terracotta progress rail.
+- **Why:** Eliminates the cluttered White Mode split columns and delivers a cohesive editorial preloader and horizontal scroll showcase.
+
+
+---
+
+## Phase 6, Final Polish — Always-On Preloader, Dual-Ring Cursor, Hero Canvas & Full-Screen Chapters
+- **What we did:** Made the fitness preloader always-on on page load, upgraded `CustomCursor` to a dual-ring follower, added a 60fps `HeroMotionCanvas` backdrop, redesigned Dark Mode `02 — THE CODE` with 3 architectural pillars, and replaced White Mode's pill slider with 7 full-screen vertical movement chapters.
+- **What we changed:**
+  - `frontend/src/components/Preloader.tsx`: Removed `sessionStorage` skip and added circular SVG telemetry ring synced to `000% → 100%`.
+  - `frontend/src/components/CustomCursor.tsx`: Dual-element GSAP `quickTo` dot + lagging 38px outer ring + expanding labeled pill.
+  - `frontend/src/components/HeroMotionCanvas.tsx`, `HeroSection.tsx`, `LightLandingView.tsx`: Added live 60fps contour-wave canvas backdrop behind both heroes.
+  - `frontend/src/components/landing/ManifestoSection.tsx`: Redesigned `02 — THE CODE` into a Dark Obsidian/Charcoal stage with 3 animated pillars (`01 VERIFIED DEPTH`, `02 CONTROLLED TEMPO`, `03 BILATERAL SYMMETRY`).
+  - `frontend/src/components/light/LightLandingView.tsx`: Removed the `01–07` pill slider and built 7 full-screen vertical scroll chapters (`min-h-[92vh]`) with `clip-path` and parallax reveals.
+- **Why:** Matches the user's exact visual direction from `eatnaked.co` and `history.jailhouselawyers.org`.
+
+
+---
+
+## Phase 6, Full-Screen Chapters — Zero-Column `history.jailhouselawyers.org` Layout
+- **What we did:** Converted White Mode `#movements` (`01 / 07` through `07 / 07`) from a 2-column split into full-screen (`min-h-screen`), full-bleed editorial chapters with full-width typography and `clipPath` + parallax reveals.
+- **What we changed:**
+  - `frontend/src/components/light/LightLandingView.tsx`: Replaced the 5/7 column grid inside `.light-chapter-section` with a full-bleed background image + daylight scrim and full-width top metadata rail & bottom editorial data block.
+- **Why:** Displays each movement's full data across the entire screen width as you scroll down, matching `history.jailhouselawyers.org`.
+
+
+---
+
+## Phase 6, Component Integration — `components/ui/horizontal-feature-reveal.tsx`
+- **What we did:** Integrated `HorizontalFeatureReveal` (`gsap` + `ScrollTrigger` + `SplitText`) into `frontend/src/components/ui/horizontal-feature-reveal.tsx` and wired all 7 `MOVEMENTS` into White Mode without changing images, content, or color palette.
+- **What we changed:**
+  - `frontend/src/components/ui/horizontal-feature-reveal.tsx`: Created the component with `SplitText` masked line/char reveals, horizontal parallax image scrub, and dynamic 7-item scroll width calculation.
+  - `frontend/src/components/light/LightLandingView.tsx`: Passed `MOVEMENTS` (`01`–`07`) into `<HorizontalFeatureReveal />` preserving `#FAF8F4` / `#0B0B0C` / `#C45B3B` and `/media/*.jpg`.
+  - `frontend/src/index.css`: Switched `body` to `overflow-x: clip` so `position: sticky` works reliably.
+- **Why:** Applies the exact `HorizontalFeatureReveal` scroll & `SplitText` animation to sections `01`–`07`.
+
+
+---
+
+## Phase 6, Cursor Integration — `components/ui/motion-cursor.tsx`
+- **What we did:** Installed `motion` (`motion/react`), created `frontend/src/components/ui/motion-cursor.tsx` (`Stage`, `Cursor`, `CursorAdaptiveCaret`), and wired `<Stage>` + `<Cursor fixed follow magnetic={{ morph: true, snap: 0.35 }} />` into `SmoothScrollProvider.tsx`.
+- **What we changed:**
+  - `frontend/package.json`: Installed `motion`.
+  - `frontend/src/components/ui/motion-cursor.tsx`: Added `Stage`, `Cursor` (with viewport `fixed` mode support), and `CursorAdaptiveCaret`.
+  - `frontend/src/components/SmoothScrollProvider.tsx`, `HeroSection.tsx`, `LightLandingView.tsx`: Replaced `CustomCursor` with `MotionCursor` and added `data-cursor-text=""` and `data-magnetic=""` targets.
+- **Why:** Provides spring-physics cursor tracking, adaptive text-caret sizing, and magnetic morphing on CTAs.
+
+
+---
+
+## Phase 6, Water-Fill CTAs & White Mode Split Poster Header
+- **What we did:** Added a liquid-wave bottom-up water-fill hover animation (`.btn-water`, `.btn-water-fill`, `.btn-water-wave`) to `MagneticButton` and primary CTAs, and redesigned the White Mode Hero into an Editorial Split Poster Header.
+- **What we changed:**
+  - `frontend/src/index.css` & `frontend/src/components/MagneticButton.tsx`: Added curved SVG liquid wave rise on hover (`@keyframes waterWaveDrift`).
+  - `frontend/src/components/landing/HeroSection.tsx`: Updated Dark Mode primary CTA to use `waterColor="#C8B69E"`.
+  - `frontend/src/components/light/LightLandingView.tsx`: Built the 8/4 Editorial Split Poster Header with oversized left-aligned headline, floating circular `ENTER STUDIO` water-fill badge (`#C45B3B`), and bottom-docked daylight motion strip.
+- **Why:** Delivers tactile liquid-fill CTA micro-interactions and a sharper, poster-grade White Mode header.
+
+
+---
+
+## Phase 6, Experimental Video Scrub Hero & Global Water-Fill Buttons
+- **What we did:** Integrated `sunset-skyline-hero.tsx` into `frontend/src/components/ui/sunset-skyline-hero.tsx` as an experimental White Mode hero (`USE_EXPERIMENTAL_VIDEO_HERO = true`), generated local `frontend/public/media/hero-gym.webm`, and applied the slower (`0.92s`) liquid-wave water-fill animation across all buttons/CTAs.
+- **What we changed:**
+  - `frontend/public/media/hero-gym.webm`: Generated local gym video loop from our curated photography.
+  - `frontend/src/components/ui/sunset-skyline-hero.tsx`: Added `TokyoSkylineHero` with automatic scroll-lock release at `targetProgress >= 0.995` so users can scroll into `#movements`.
+  - `frontend/src/components/WaterButton.tsx` & `index.css`: Slowed `.btn-water-fill` to `0.92s` and wave drift to `3.6s`; wired `WaterFillLayer` / `WaterLink` into `Navbar.tsx`, `horizontal-feature-reveal.tsx`, `StudioTiersFooter.tsx`, and `LightLandingView.tsx`.
+- **Why:** Delivers the requested scroll-scrubbed experimental White Mode hero and consistent medium-slow water-fill interactions on every button.
+
+
+---
+
+## Phase 6, Sunset Runner Video Hero — Auto-Play Loop + Scroll-Driven Text Overlap
+- **What we did:** Copied the user's sunset runner video to `frontend/public/media/sunset-runner.mp4` and added `autoPlayLoop` mode to `TokyoSkylineHero` so the video plays continuously in White Mode while scroll drives the overlapping text transitions (`PRECISION BUILT FOR STRENGTH.` → `SPOTTER`).
+- **What we changed:**
+  - `frontend/public/media/sunset-runner.mp4`: Copied local runner silhouette video (`16.0 MB`).
+  - `frontend/src/components/ui/sunset-skyline-hero.tsx`: Added `autoPlayLoop` prop, crisp Warm White (`#FAF8F4`) typography, and subtle dark sunset vignette.
+  - `frontend/src/components/light/LightLandingView.tsx`: Passed `videoSrc="/media/sunset-runner.mp4"` and `autoPlayLoop` into `<TokyoSkylineHero />`.
+- **Why:** Keeps the vibrant sunset runner video playing smoothly while scroll drives the overlapping editorial typography and unlocks `#movements`.
+
+
+---
+
+## Phase 6, Dark Mode Sunset Video Hero
+- **What we did:** Applied the same `autoPlayLoop` sunset runner video hero (`TokyoSkylineHero`) to Dark Mode in `LandingPage.tsx` (`USE_DARK_VIDEO_HERO = true`).
+- **What we changed:**
+  - `frontend/src/pages/LandingPage.tsx`: Rendered `<TokyoSkylineHero videoSrc="/media/sunset-runner.mp4" title="OWN EVERY SINGLE REP." brandMark="SPOTTER" autoPlayLoop lightTheme={false} hideNav />` for Dark Mode.
+- **Why:** Gives Dark Mode the exact same video-backed, scroll-revealed header experience as White Mode.
+
+
+---
+
+## Phase 6, Artistic Preloader — Kinetic Barbell Fulcrum & Split Shutter
+- **What we did:** Replaced the generic prompt-style preloader with an artistic kinetic sculpture and split-shutter preloader tailored to SPOTTER's strength & biomechanics identity.
+- **What we changed:**
+  - `frontend/src/components/Preloader.tsx`: Built an SVG optical protractor + inward-locking barbell weight-plate sculpture paired with a hollow-to-solid liquid-filled `SPOTTER` wordmark, `IRON · DEPTH · FORM` cadence, and a two-part horizontal split-shutter exit (`yPercent: -100` / `+100`).
+- **Why:** Delivers an editorial, gallery-grade opening ritual that feels custom-crafted for SPOTTER rather than generic AI boilerplate.
+
+## Self-Host & Apply `Black Ops One` Display Font
+- **What we did**: Downloaded and self-hosted `Black Ops One` (`400` weight `.woff2` subsets) locally, added `<link rel="preload">` for the Latin subset, and switched `.font-block` display typography to `'Black Ops One', 'Syne', sans-serif`.
+- **What we changed**:
+  - Added `frontend/public/fonts/BlackOpsOne-400-1.woff2` through `BlackOpsOne-400-4.woff2`.
+  - `frontend/src/fonts.css`: appended `@font-face` declarations for `Black Ops One` with `font-display: block`.
+  - `frontend/index.html`: added `<link rel="preload" as="font" href="/fonts/BlackOpsOne-400-4.woff2" type="font/woff2" crossorigin />`.
+  - `frontend/src/index.css`: updated `.font-block` to `font-family: 'Black Ops One', 'Syne', sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em;`.
+  - Synced updated font assets, `index.html`, `src/fonts.css`, and `src/index.css` to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Give all oversized display headings, hero titles, and the `SPOTTER` preloader wordmark an athletic stencil display typeface without FOUT jumps.
+
+## Self-Host & Apply `Rubik Distressed` Display Font
+- **What we did**: Downloaded and self-hosted `Rubik Distressed` (`400` weight `.woff2` subsets) locally, updated `<link rel="preload">` to `RubikDistressed-400-5.woff2`, and switched `.font-block` display typography to `'Rubik Distressed', 'Syne', sans-serif`.
+- **What we changed**:
+  - Added `frontend/public/fonts/RubikDistressed-400-1.woff2` through `RubikDistressed-400-5.woff2`.
+  - `frontend/src/fonts.css`: appended `@font-face` declarations for `Rubik Distressed` with `font-display: block`.
+  - `frontend/index.html`: updated preload to `/fonts/RubikDistressed-400-5.woff2`.
+  - `frontend/src/index.css`: updated `.font-block` to `font-family: 'Rubik Distressed', 'Syne', sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em;`.
+  - Synced updated font assets, `index.html`, `src/fonts.css`, and `src/index.css` to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Test `Rubik Distressed` across all oversized display headings, hero titles, and the `SPOTTER` preloader wordmark without FOUT jumps.
+
+## Cursor Difference Inversion, Larger Radius, Universal Text Hover & Footer Wordmark Balance
+- **What we did**: Updated the custom cursor to a larger `mix-blend-mode: difference` white circle (`26px` base, expanding smoothly to `46px` over any text element) and balanced the `SPOTTER` footer wordmark sizing/line-height in both Dark Mode and Bright Mode.
+- **What we changed**:
+  - `frontend/src/components/ui/motion-cursor.tsx`: expanded text detection in `Stage` to match `[data-cursor-text], h1, h2, h3, h4, h5, h6, p, span, a, li, blockquote, label, strong, em, small, button` with non-empty text; added spring-smoothed width/height (`useSpring`) and optional `textSize` prop to `Cursor` so hovering text expands the circle instead of collapsing into a 2px caret.
+  - `frontend/src/components/SmoothScrollProvider.tsx`: configured `<Cursor>` with `width: 26`, `height: 26`, `textSize={46}`, `backgroundColor: '#FFFFFF'`, and `mixBlendMode: 'difference'` in both Dark and Bright modes so white text under the circle turns black and black text turns white.
+  - `frontend/src/components/landing/StudioTiersFooter.tsx` & `frontend/src/components/light/LightLandingView.tsx`: adjusted the `SPOTTER` footer wordmark to `text-[clamp(2.8rem,12vw,10.5rem)] leading-[0.88] pb-1` with `shrink-0` on the right-side club/copyright stack.
+  - Synced all 4 updated files to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` bundles.
+- **Why**: Ensure all text across the site responds to the inverted difference circle cursor with a slightly larger radius, and prevent distress-font clipping/imbalance in the footer wordmark.
+
+## Self-Host `Iceland` Subheading/Body Font, Fix Cursor Center-Jump & Stretch Footer Wordmark
+- **What we did**:
+  1. Self-hosted Google Font `Iceland` (`400` weight `.woff2`) and applied it to `.font-grotesk-bold` and `.font-body-lg` for smaller text directly below headings.
+  2. Fixed the cursor deviation bug in `Stage`/`Cursor` where `useEffect` re-running on `kind` changes reset `rawX`/`rawY` to viewport center, and tightened the follow spring (`stiffness: 650, damping: 42`).
+  3. Restored the `SPOTTER` footer wordmark to its original height (`text-[clamp(2.6rem,11vw,9.5rem)] leading-[0.82]`) and elongated it horizontally (`inline-block origin-left sm:scale-x-[1.35]`).
+- **What we changed**:
+  - Added `frontend/public/fonts/Iceland-400-1.woff2`.
+  - `frontend/src/fonts.css` & `frontend/index.html`: added `@font-face` (`font-display: block`) and `<link rel="preload">` for `Iceland`.
+  - `frontend/src/index.css`: updated `.font-grotesk-bold` and `.font-body-lg` to `'Iceland', 'Space Grotesk', sans-serif`.
+  - `frontend/src/components/ui/motion-cursor.tsx` & `frontend/src/components/SmoothScrollProvider.tsx`: prevented `rawX`/`rawY` reset on hover-state transitions and tightened cursor spring.
+  - `frontend/src/components/landing/StudioTiersFooter.tsx` & `frontend/src/components/light/LightLandingView.tsx`: applied horizontal stretch (`sm:scale-x-[1.35]`) on `SPOTTER` without increasing vertical font size.
+  - Synced all updated files to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Apply `Iceland` to sub-heading/body copy, keep the difference cursor locked cleanly to the pointer over text without jumping, and elongate the footer wordmark across the row.
+
+## Self-Host `Special Elite` Body/UI Font & Compress Footer Wordmark Vertically
+- **What we did**:
+  1. Self-hosted Google Font `Special Elite` (`400` weight `.woff2` subsets) and applied it across all non-header text (`html`, `.font-grotesk-bold`, `.font-body-lg`, `.text-label-bold`, `.font-mono-tabular`) while keeping `Rubik Distressed` on `.font-block` headers.
+  2. Adjusted the `SPOTTER` footer wordmark in both Dark Mode and Bright Mode to be shorter vertically (`scale-y-[0.78]`, `clamp(2.2rem,8.5vw,7.5rem)`) and elongated horizontally (`scale-x-[1.45]`, `origin-bottom-left`) cleanly side-by-side with the right-hand club/copyright block.
+- **What we changed**:
+  - Added `frontend/public/fonts/SpecialElite-400-1.woff2` and `SpecialElite-400-2.woff2`.
+  - `frontend/src/fonts.css` & `frontend/index.html`: added `@font-face` (`font-display: block`) and `<link rel="preload">` for `Special Elite`.
+  - `frontend/src/index.css`: switched `html`, `.font-grotesk-bold`, `.font-body-lg`, `.text-label-bold`, and `.font-mono-tabular` to `'Special Elite'`.
+  - `frontend/src/components/landing/StudioTiersFooter.tsx` & `frontend/src/components/light/LightLandingView.tsx`: applied `origin-bottom-left pl-0.5 text-[clamp(2.2rem,8.5vw,7.5rem)] leading-[0.82] sm:scale-x-[1.45] sm:scale-y-[0.78]`.
+  - Synced all updated files to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` bundles.
+- **Why**: Use `Special Elite` for all non-header text sizes and give the footer `SPOTTER` wordmark a wide, low-profile horizontal stretch.
+
+## Harmonize Bright Mode & Dark Mode Background Palettes
+- **What we did**:
+  1. Replaced jarring pure-white (`bg-white`) and mismatched warm-gray (`#ECE8DF`) surfaces across Bright Mode with `#EEF1DA` (base), `#F6F8EB` (elevated cards/footer/controls), and `#E4E9CB` (media frames) so the entire Bright Mode flow shares one cohesive sage-cream tonal hierarchy.
+  2. Replaced the jarring bright `#F4F1EA` background flash on Dark Mode's `KineticStripSection` with `#111113` (`bg-arch-grid-dark bg-studio-glow`, `#F4F1EA` text, `#C8B69E` accents) so Dark Mode maintains an unbroken obsidian-charcoal palette.
+- **What we changed**:
+  - `frontend/src/components/light/LightLandingView.tsx`, `frontend/src/components/ui/horizontal-feature-reveal.tsx`, `frontend/src/pages/HistoryPage.tsx`, `frontend/src/pages/StudioPage.tsx`, `frontend/src/components/Navbar.tsx`: unified Bright Mode surfaces onto `#EEF1DA` / `#F6F8EB` / `#E4E9CB`.
+  - `frontend/src/components/landing/KineticStripSection.tsx`: updated section background to `#111113` with dark architectural grid and `#F4F1EA` / `#C8B69E` foregrounds.
+  - Synced all 6 updated files to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Eliminate jarring background color jumps between sections and cards in both Bright Mode and Dark Mode.
+
+## Auto-Select Image Scale Effect in Horizontal Scroll & Park Dark Mode
+- **What we did**:
+  1. Added automatic scroll-driven selection/deselection scale & opacity transitions (`0.9` → `1.03` frame scale, `0.52` → `1.0` opacity, `1.0` → `1.06` inner image zoom) to each chapter card in `HorizontalFeatureReveal` as you slide left-to-right through the 7 chapters.
+  2. Parked Dark Mode (`obsidian`) out of active use by defaulting and locking `ThemeProvider` to `'ivory'` (Bright Mode) and hiding the navbar theme toggle while keeping all Dark Mode components and code intact.
+- **What we changed**:
+  - `frontend/src/components/ui/horizontal-feature-reveal.tsx`: added `.hfr-img-frame` selection scale/opacity interpolation driven by `horizontalTween` `ScrollTrigger.onUpdate`.
+  - `frontend/src/context/ThemeContext.tsx`: defaulted `theme` to `'ivory'` with no-op `setTheme`/`toggleTheme` while preserving `ThemeMode` types and Dark Mode components.
+  - `frontend/src/components/Navbar.tsx`: removed the active Dark/White toggle button and cleaned up unused `Moon`/`Sun` imports.
+  - Synced all 3 updated files to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Automatically spotlight each movement image when scrolled into its horizontal chapter, and focus the active experience on Bright Mode without discarding Dark Mode code.
+
+## Fix Horizontal Scroll Image Blur (`HorizontalFeatureReveal`)
+- **What we did**: Eliminated compositor upscaling blur during left-to-right scroll by capping the selected `.hfr-img-frame` scale at native `1.0` (`0.88` → `1.0`, `opacity: 0.5` → `1.0`), removing the redundant inner `<img>` zoom, setting `force3D: false` on `.hfr-img-frame`, and tightening `scrub` from `1` to `0.45`.
+- **What we changed**:
+  - `frontend/src/components/ui/horizontal-feature-reveal.tsx`: updated `applySelectionScale` and `horizontalTween` `ScrollTrigger.scrub`.
+  - Synced to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Keep active movement photography 100% crisp during horizontal scrolling without GPU texture upscaling blur.
+
+## Add `4cs-ad` Inspired Alternating L→R / R→L Telemetry Columns (`AlternatingColumnsSection`)
+- **What we did**: Implemented a new `04 — VERIFIED TELEMETRY` section (`AlternatingColumnsSection`) modeled after `https://branding.4cs-ad.co.jp/`'s `#after #data` alternating 2-column blocks with extended crosshair hairlines, opposing R→L / L→R blur-to-crisp entrance animations, and subtle scroll-scrubbed opposing horizontal drift.
+- **What we changed**:
+  - Created `frontend/src/components/light/AlternatingColumnsSection.tsx`.
+  - Wired `AlternatingColumnsSection` into `frontend/src/components/light/LightLandingView.tsx` between `03 — STUDIO STANDARD` and `05 — ACCESS`.
+  - Synced both files to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Deliver the alternating left-to-right and right-to-left column scroll representation and architectural crosshair framing in SPOTTER's Bright Mode palette (`#EEF1DA`, `#F6F8EB`, `#0B0B0C`, `#C45B3B`).
+
+## Add `#EEF1DA` Crumpled Plain Paper Background Texture
+- **What we did**: Created a procedural SVG turbulence/diffuse-lighting crumpled paper texture (`.bg-crumpled-paper` / `.bg-arch-grid-light`) tinted directly in `#EEF1DA` (`lighting-color="#EEF1DA"`) so the page keeps its olive-sage base color (not white) while displaying organic paper fold creases across all Bright Mode sections, Studio, and History pages.
+- **What we changed**:
+  - `frontend/src/index.css`: updated `.bg-arch-grid-light, .bg-crumpled-paper` with the `#EEF1DA` crumpled paper SVG layer + subtle vertical architectural grid hairlines.
+  - `frontend/src/components/light/AlternatingColumnsSection.tsx`, `frontend/src/components/light/LightLandingView.tsx`, `frontend/src/components/ui/horizontal-feature-reveal.tsx`: applied `bg-crumpled-paper` to section surfaces.
+  - Synced all 4 updated files to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Give Bright Mode a tactile crumpled paper surface in the exact `#EEF1DA` palette rather than flat color or white paper.
+
+## Full-Page Circular Vertex Takeover (`HorizontalFeatureReveal`)
+- **What we did**: Converted the 7-chapter movement showcase (`HorizontalFeatureReveal`) from an `84vw` horizontal side-by-side strip into full-page (`100vw × 100dvh`) stacked slides (image on left, text on right) where each incoming chapter expands as a `clip-path: circle(0% → 155%)` from alternating corner vertices (`100% 100%`, `0% 100%`, `100% 0%`, `0% 0%`) and snaps immediately upon scroll to take over the entire viewport.
+- **What we changed**:
+  - `frontend/src/components/ui/horizontal-feature-reveal.tsx`: stacked `.industry-card` slides (`absolute inset-0`), replaced `x` strip translation with `clipPath` vertex-circle timeline + `ScrollTrigger` snap (`delay: 0`, `scrub: 0.2`, `power3.out`), and removed unused `SplitText`/`CSSProperties` imports.
+  - Synced to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Give each movement chapter full-screen focus with an immediate circular vertex wipe instead of partial neighboring cards peeking at the edges.
