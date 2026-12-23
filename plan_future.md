@@ -25,3 +25,38 @@
 ## 5. Persistence (SQLite)
 - Active room state and live leaderboard stay in memory for low-latency updates.
 - Each user's completed sets (existing `exercises` table) and final room score/rank persist to SQLite when the room or session ends.
+
+
+---
+
+## 6. Exercise Library & Reusable Routines (Catalog Reference)
+
+### Individual Exercise Library
+| ID | Exercise |
+|---|---|
+| 01 | Squats |
+| 02 | Reverse lunges |
+| 03 | Romanian deadlifts |
+| 04 | Glute bridges |
+| 05 | Calf raises |
+| 06 | Push-ups |
+| 07 | Dumbbell rows |
+| 08 | Shoulder press |
+| 09 | Bicep curls |
+| 10 | Tricep extensions |
+| 11 | Plank |
+| 12 | Crunches |
+
+### Ten Workout Routines
+| Routine | Reusable exercise IDs |
+|---|---|
+| Thigh development | 01, 02, 03 |
+| Glute development | 01, 02, 03, 04 |
+| Complete legs | 01, 02, 03, 04, 05 |
+| Chest | 06, including variations |
+| Back | 03, 07 |
+| Shoulders | 06, 08 |
+| Arms | 06, 07, 09, 10 |
+| Abs and core | 11, 12 |
+| Upper body | 06, 07, 08, 09, 10 |
+| Full body | 01, 03, 06, 07, 08, 11 |

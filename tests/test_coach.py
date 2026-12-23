@@ -2,6 +2,7 @@ from unittest.mock import patch
 
 import pytest
 
+from src.coach.nodes import find_form_issue
 from src.coach.runner import _last_spoken_at, run_coach_event
 
 ISSUE_METRICS = {"body_alignment": "Straight", "hip_status": "SAGGING"}
@@ -88,3 +89,29 @@ def test_workout_completed_clears_session():
 
         run_coach_event("user-a", "workout_completed", "Push-ups", {}, now=12.0)
         assert "user-a" not in _last_spoken_at
+
+
+@pytest.mark.parametrize(
+    ("exercise", "metrics", "has_issue"),
+    [
+        ("Squats", {"depth_status": "TOO HIGH", "back_angle": 150}, True),
+        ("Squats", {"depth_status": "GOOD DEPTH", "back_angle": 100}, True),
+        ("Squats", {"depth_status": "GOOD DEPTH", "back_angle": 150}, False),
+        ("Lunges", {"balance_status": "OFF BALANCE"}, True),
+        ("Reverse lunges", {"balance_status": "OFF BALANCE"}, True),
+        ("Biceps Curls (Dumbbell)", {"shoulder_status": "ELBOW DRIFTING"}, True),
+        ("Biceps Curls (Dumbbell)", {"swing_status": "SWINGING"}, True),
+        ("Shoulder Press", {"back_arch_status": "Excessive Arch"}, True),
+        ("Romanian deadlifts", {"hinge_status": "KNEE BEND TOO DEEP"}, True),
+        ("Glute bridges", {"lockout_status": "LIFT HIPS HIGHER"}, True),
+        ("Calf raises", {"raise_status": "LOW RAISE"}, True),
+        ("Dumbbell rows", {"pull_status": "PULL HIGHER"}, True),
+        ("Tricep extensions", {"elbow_status": "ELBOW FLARING"}, True),
+    ],
+)
+def test_find_form_issue_other_exercises(exercise, metrics, has_issue):
+    res = find_form_issue({"exercise": exercise, "metrics": metrics})
+    if has_issue:
+        assert res["issue"] is not None
+    else:
+        assert res["issue"] is None

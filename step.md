@@ -134,3 +134,35 @@
   - `src/coach/runner.py`: Added `run_coach_event`, `set_last_spoken` (with `STALE_SECONDS = 3600` TTL sweep), and `clear_session`.
   - `tests/test_coach.py`: Added 5 pytest unit tests with mocked Groq and `gTTS`.
 - **Why:** Ensures the standalone coach handles multi-session cooldowns safely and never crashes if Groq or `gTTS` fails before plugging it into FastAPI (Step 8).
+
+
+---
+
+## Coach Step 8 — FastAPI & WebSocket Integration
+- **What we did:** Plugged the background AI coach into workout milestones, live WebRTC frame metrics, and the WebSocket progress stream without blocking rep tracking.
+- **What we changed:**
+  - `src/coach/runner.py`: Added `enqueue_coach_event` (`ThreadPoolExecutor` + `_in_flight` guard + `_feedback_queues`) and `pop_feedback`, split `_cooldown_lock` / `_queue_lock`, and guarded the stale-session sweep (`len > 1000`).
+  - `src/workout_events.py`: Hooked `emit_event` to `enqueue_coach_event` for `workout_started`, `set_completed`, and `workout_completed`.
+  - `src/webrtc.py`: Called `enqueue_coach_event` with `"frame_metrics"` inside `process_frame()` right after `apply_metrics()`.
+  - `src/main.py`: Imported `pop_feedback` cleanly at the top and drained ready `coach_feedback` messages over `/workouts/{workout_id}/events` on every tick and before closing.
+- **Why:** Sends live Groq coaching cues and gTTS audio to the browser in real time while keeping video processing and rep counting non-blocking.
+
+
+---
+
+## Exercise Library — Added Missing Detectors (01–10)
+- **What we did:** Added the 5 missing exercise detectors (`Romanian deadlifts`, `Glute bridges`, `Calf raises`, `Dumbbell rows`, `Tricep extensions`), mapped `Reverse lunges` to `LungesDetector`, and registered all of them in `get_exercises()` and `get_detector()`.
+- **What we changed:**
+  - `src/detectors/romanian_deadlift.py`, `glute_bridge.py`, `calf_raise.py`, `dumbbell_row.py`, `tricep_extension.py`: Implemented `BaseExercise` subclasses with rep counting and form metrics.
+  - `src/detectors/__init__.py` & `src/exercises.py`: Registered all new exercises and `"Reverse lunges"`.
+- **Why:** Completes detector coverage for all 10 exercises in the core exercise library.
+
+
+---
+
+## Coach Polish #1 — Form Rules for All Exercises
+- **What we did:** Expanded `find_form_issue` in `src/coach/nodes.py` using a `FORM_RULES` lookup table to cover Squats, Lunges, Reverse lunges, Biceps Curls (Dumbbell), Shoulder Press, Romanian deadlifts, Glute bridges, Calf raises, Dumbbell rows, and Tricep extensions, plus unit tests.
+- **What we changed:**
+  - `src/coach/nodes.py`: Added `FORM_RULES` table and `back_angle < 120` check for Squats inside `find_form_issue`.
+  - `tests/test_coach.py`: Added parametrized `test_find_form_issue_other_exercises` covering all new rules and good-form cases.
+- **Why:** Enables live AI coaching cues across all supported exercises, not just Push-ups.

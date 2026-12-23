@@ -10,6 +10,7 @@ import cv2
 from .detectors import get_detector
 from .pose_processor import PoseProcessor
 from .workouts import apply_metrics, set_pose_not_detected
+from .coach.runner import enqueue_coach_event 
 
 
 async def receive_video(track)->None:
@@ -131,6 +132,12 @@ async def accept_offer(
       }
       apply_metrics(session_token, workout_id, metrics["reps"], form=form)
 
+      enqueue_coach_event(
+    workout_id=workout_id,
+    event_type="frame_metrics",
+    exercise=exercise,
+    metrics=form,
+)
       h,w,_=image.shape
       for lm in landmark:
         if lm.visibility >0.5:

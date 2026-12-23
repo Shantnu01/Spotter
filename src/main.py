@@ -14,6 +14,7 @@ from schemas.session import SessionRequest
 from schemas.webrtc import WebRTCOfferRequest
 from schemas.workout import WorkoutPlanRequest
 from .webrtc import accept_offer, close_workout_peer
+from .coach.runner import pop_feedback
 @asynccontextmanager
 async def lifespan(app:FastAPI):
   init_db()
@@ -151,6 +152,8 @@ async def workout_events(websocket: WebSocket, workout_id: str) -> None:
             await asyncio.sleep(0.25)
             current = get_workout_snapshot(token, workout_id)
             if current is None:
+                for msg in pop_feedback(workout_id):
+                    await websocket.send_json(msg)
                 await websocket.close(code=1000)
                 return
             if current != last_snapshot:
@@ -162,6 +165,8 @@ async def workout_events(websocket: WebSocket, workout_id: str) -> None:
                     }
                 )
                 last_snapshot = current
+            for msg in pop_feedback(workout_id):
+                await websocket.send_json(msg)
     except WebSocketDisconnect:
         return
 

@@ -1,22 +1,58 @@
 from .state import CoachState
 from typing import Literal
 
+FORM_RULES: dict[str, list[tuple[str, str, str]]] = {
+    "Push-ups": [
+        ("body_alignment", "Poor Form", "Your body is out of alignment during the push-up."),
+        ("hip_status", "SAGGING", "Your hips are sagging during the push-up."),
+        ("hip_status", "PIKED UP", "Your hips are too high during the push-up."),
+    ],
+    "Squats": [
+        ("depth_status", "TOO HIGH", "Squat deeper to hit full depth."),
+    ],
+    "Lunges": [
+        ("balance_status", "OFF BALANCE", "Keep your torso upright and balanced during the lunge."),
+    ],
+    "Reverse lunges": [
+        ("balance_status", "OFF BALANCE", "Keep your torso upright and balanced during the lunge."),
+    ],
+    "Biceps Curls (Dumbbell)": [
+        ("shoulder_status", "ELBOW DRIFTING", "Keep your elbows pinned to your sides."),
+        ("swing_status", "SWINGING", "Avoid swinging your torso during the curl."),
+    ],
+    "Shoulder Press": [
+        ("back_arch_status", "Excessive Arch", "Brace your core and avoid arching your lower back."),
+    ],
+    "Romanian deadlifts": [
+        ("hinge_status", "KNEE BEND TOO DEEP", "Hinge at your hips instead of bending your knees too much."),
+    ],
+    "Glute bridges": [
+        ("lockout_status", "LIFT HIPS HIGHER", "Drive your hips all the way up to full lockout."),
+    ],
+    "Calf raises": [
+        ("raise_status", "LOW RAISE", "Rise higher onto your toes for a full calf raise."),
+    ],
+    "Dumbbell rows": [
+        ("pull_status", "PULL HIGHER", "Pull the dumbbell higher toward your hip."),
+    ],
+    "Tricep extensions": [
+        ("elbow_status", "ELBOW FLARING", "Keep your upper arm steady and avoid flaring your elbow."),
+    ],
+}
+
+
 def find_form_issue(state: CoachState) -> dict[str, str | None]:
     exercise = state.get("exercise")
     metrics = state.get("metrics", {})
 
-    if exercise == "Push-ups":
-        body_alignment = metrics.get("body_alignment")
-        hip_status = metrics.get("hip_status")
+    for key, bad_value, message in FORM_RULES.get(exercise, ()):
+        if metrics.get(key) == bad_value:
+            return {"issue": message}
 
-        if body_alignment == "Poor Form":
-            return {"issue": "Your body is out of alignment during the push-up."}
-
-        if hip_status == "SAGGING":
-            return {"issue": "Your hips are sagging during the push-up."}
-
-        if hip_status == "PIKED UP":
-            return {"issue": "Your hips are too high during the push-up."}
+    if exercise == "Squats":
+        back_angle = metrics.get("back_angle")
+        if isinstance(back_angle, (int, float)) and back_angle < 120:
+            return {"issue": "Keep your chest up and back straighter during the squat."}
 
     return {"issue": None}
 

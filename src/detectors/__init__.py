@@ -1,11 +1,16 @@
 from .base_exercise import BaseExercise
 from .biceps_curl import BicepsCurlDetector
+from .calf_raise import CalfRaiseDetector
+from .dumbbell_row import DumbbellRowDetector
+from .glute_bridge import GluteBridgeDetector
 from .jump import JumpDetector
 from .lunges import LungesDetector
 from .pullup import PullUpDetector
 from .pushup import PushUpDetector
+from .romanian_deadlift import RomanianDeadliftDetector
 from .shoulder_press import ShoulderPressDetector
 from .squat import SquatDetector
+from .tricep_extension import TricepExtensionDetector
 
 _DETECTOR_MAP: dict[str, type[BaseExercise]] = {
     "Squats": SquatDetector,
@@ -13,6 +18,12 @@ _DETECTOR_MAP: dict[str, type[BaseExercise]] = {
     "Biceps Curls (Dumbbell)": BicepsCurlDetector,
     "Shoulder Press": ShoulderPressDetector,
     "Lunges": LungesDetector,
+    "Reverse lunges": LungesDetector,
+    "Romanian deadlifts": RomanianDeadliftDetector,
+    "Glute bridges": GluteBridgeDetector,
+    "Calf raises": CalfRaiseDetector,
+    "Dumbbell rows": DumbbellRowDetector,
+    "Tricep extensions": TricepExtensionDetector,
     "Pull-ups": PullUpDetector,
     "Vertical Jumps": JumpDetector,
 }
