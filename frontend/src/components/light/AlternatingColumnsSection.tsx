@@ -235,7 +235,7 @@ export function AlternatingColumnsSection() {
             return (
               <div
                 key={item.id}
-                className="alt-col-blk relative bg-[#F6F8EB]/55 px-6 py-12 md:px-12 md:py-16"
+                className="alt-col-blk relative bg-transparent px-6 py-12 md:px-12 md:py-16"
               >
                 {/* 4cs-ad style extended architectural crosshair hairlines */}
                 <span

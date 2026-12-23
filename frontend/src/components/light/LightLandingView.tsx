@@ -433,7 +433,7 @@ export function LightLandingView() {
       <AlternatingColumnsSection />
 
       {/* 5. Clean Membership Grid & Light Footer */}
-      <footer className="border-t border-[rgba(11,11,12,0.12)] bg-[#F6F8EB] pt-24 pb-12">
+      <footer className="bg-crumpled-paper border-t border-[rgba(11,11,12,0.12)] pt-24 pb-12">
         <div className="mx-auto max-w-[1440px] px-6 md:px-12">
           <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
             <div>
@@ -455,7 +455,7 @@ export function LightLandingView() {
                 className={`light-tier-card flex flex-col justify-between rounded-3xl border p-8 md:p-10 ${
                   tier.featured
                     ? 'border-[#0B0B0C] bg-[#0B0B0C] text-[#EEF1DA]'
-                    : 'border-[rgba(11,11,12,0.14)] bg-[#EEF1DA] text-[#0B0B0C]'
+                    : 'border-[rgba(11,11,12,0.14)] bg-crumpled-paper text-[#0B0B0C]'
                 }`}
               >
                 <div>

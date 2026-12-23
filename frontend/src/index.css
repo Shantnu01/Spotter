@@ -25,6 +25,13 @@
     color: var(--text-stone);
     font-family: 'Special Elite', 'Space Grotesk', sans-serif;
     scroll-behavior: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
   }
 
   html[data-theme='ivory'] {

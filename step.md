@@ -376,3 +376,98 @@
   - `frontend/src/components/ui/horizontal-feature-reveal.tsx`: stacked `.industry-card` slides (`absolute inset-0`), replaced `x` strip translation with `clipPath` vertex-circle timeline + `ScrollTrigger` snap (`delay: 0`, `scrub: 0.2`, `power3.out`), and removed unused `SplitText`/`CSSProperties` imports.
   - Synced to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
 - **Why**: Give each movement chapter full-screen focus with an immediate circular vertex wipe instead of partial neighboring cards peeking at the edges.
+
+## Three.js 3D Paper-Ball Crumple & Throw Transition + Unified Site-Wide Crumpled Paper BG
+- **What we did**:
+  1. Installed `three` and `@types/three` in both `frontend/` and `E:\Backend projects\GYM\frontend`.
+  2. Unified the `#EEF1DA` crumpled paper background (`bg-crumpled-paper`) across the entire site, including the footer and `AlternatingColumnsSection` blocks, eliminating differing section background colors.
+  3. Implemented the `@kedhareswer/crumpled-paper-reveal` Three.js `crumpleGeometry` + `SHEET_VERT` / `SHEET_FRAG` engine in `crumpled-paper-reveal.tsx` and wired it into `HorizontalFeatureReveal` (`01`–`07` chapters only): each slide uses a distinct `#EEF1DA`-family paper shade, and scrolling to the next chapter crushes the outgoing slide into a 3D crumpled paper ball (`uT: 1 → 0`) and tosses it off-screen while revealing the new slide underneath.
+  4. Fixed right-edge badge clipping in `HorizontalFeatureReveal` (`min-w-0`, `shrink-0`, `md:w-[46%]`).
+- **What we changed**:
+  - Added `frontend/src/components/ui/crumpled-paper-reveal.tsx`.
+  - Updated `frontend/src/components/ui/horizontal-feature-reveal.tsx`, `frontend/src/components/light/LightLandingView.tsx`, and `frontend/src/components/light/AlternatingColumnsSection.tsx`.
+  - Synced updated files to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Match the 3D crumpled-paper-ball crush-and-throw transition on the 7-chapter movement section while keeping a single cohesive `#EEF1DA` crumpled paper background across the site.
+
+## Slow Paper Crumple, Bottom-Left Translucent Dustbin & Scroll-Back Paper Recovery
+- **What we did**:
+  1. Slowed the 3D paper-ball crumple & throw sequence (`t: 1 → 0` over `1.05s`, arc throw over `0.85s`) so every fold and crease is clearly visible.
+  2. Added a bottom-left translucent architectural mesh dustbin (`BIN · N`) that catches thrown crumpled balls with a subtle bounce and displays mini shaded paper balls inside.
+  3. Added `recoverSlide` so scrolling backward pulls the previous chapter's crumpled paper ball back out of the left-corner dustbin and smoothly flattens/uncrumples (`t: 0 → 1` over `0.95s`) it back into the full page.
+- **What we changed**:
+  - `frontend/src/components/ui/crumpled-paper-reveal.tsx`: updated `throwSlide` timing & bottom-left bin target (`-W/2 + 80`, `-H/2 + 78`), and added `recoverSlide`.
+  - `frontend/src/components/ui/horizontal-feature-reveal.tsx`: wired forward `throwSlide` vs backward `recoverSlide`, tracked `thrownIndices`, and rendered the bottom-left translucent dustbin UI.
+  - Synced both files to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Make the crumpling clearly visible, anchor thrown balls into a translucent bottom-left dustbin, and uncrumple recovered sheets when scrolling back up.
+
+## 1:1 Live DOM-Matched Paper Texture & Seamless Recover Swap
+- **What we did**: Eliminated the layout/frame shift between the Three.js crumpled paper mesh and the live DOM slide by dynamically matching `PlaneGeometry` aspect to the live viewport (`W / H`) and painting each `CanvasTexture` from the exact live DOM bounding boxes & computed styles (`paintSlideFromDOM`), including the `TRAIN IN STUDIO` CTA button and unlit-to-lit `SHEET_FRAG` blending.
+- **What we changed**:
+  - `frontend/src/components/ui/crumpled-paper-reveal.tsx`: added `paintSlideFromDOM`, dynamic viewport `aspect` geometry, `mix(tex, lit, ...)` fragment lighting so `uT = 1` matches the DOM 1:1, and one-frame deferred deactivation after `recoverSlide` completes.
+  - `frontend/src/components/ui/horizontal-feature-reveal.tsx`: passed live `.industry-card` DOM elements to `createPaperBallThrowEngine` / `resize`, removed `transition-opacity duration-200`, and added selector hooks `.hfr-badge`, `.hfr-subtitle`, `.hfr-cta`.
+  - Synced both files to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Ensure the recovered, flattened paper sheet matches the live slide pixel-for-pixel with zero frame jump.
+
+## Strict One-Slide-At-A-Time Crumple & Immediate In-Place Creasing
+- **What we did**:
+  1. Kept the sheet full-screen (`e >= 0.80`) with zero premature Z-lift (`arcZ = -th * 240`) and shifted `relax` to `smoothstep(0.72, 1.0, uT)` so sharp 3D creases ripple across the paper immediately instead of floating like a flat card.
+  2. Enforced strict one-slide-at-a-time forward/backward stepping (`isAnimatingRef` lock + `prevIdx ± 1` clamping + `1.05 * innerHeight` scroll runway per chapter) so a fast scroll never crumples multiple slides at once.
+- **What we changed**:
+  - `frontend/src/components/ui/crumpled-paper-reveal.tsx`: adjusted `SHEET_VERT` `relax`, `renderFrame` `grow`/`arcZ`, and `throwSlide` `onComplete` callback.
+  - `frontend/src/components/ui/horizontal-feature-reveal.tsx`: added `isAnimatingRef` lock and `±1` clamping in `ScrollTrigger.onUpdate`.
+  - Synced both files to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Prevent multiple slides from crumpling on a single wheel flick and make the paper visibly crease in-place from the very start of the transition.
+
+## Realistic Translucent Wire-Mesh Wastebasket & Asymmetric Paper Wads
+- **What we did**: Replaced the boxy CSS bin and uniform circular balls with an SVG translucent wire-mesh office wastebasket (3D elliptical rim, interior depth, diamond mesh lattice, vertical structural ribs, floor contact shadow) and irregularly faceted, asymmetrically piled crumpled paper wads (`WAD_POSITIONS`) with internal crease lines.
+- **What we changed**:
+  - `frontend/src/components/ui/horizontal-feature-reveal.tsx`: added `WAD_POSITIONS` and the realistic wire-mesh SVG wastebasket in the bottom-left corner.
+  - Synced to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Give the bottom-left dustbin a realistic physical silhouette and natural, non-symmetrical crumpled paper pileup.
+
+## Continuous Scroll-Scrubbed Paper Crumple & Hidden Right Scrollbar
+- **What we did**:
+  1. Hid the right-side browser scrollbar globally (`scrollbar-width: none`, `-ms-overflow-style: none`, `::-webkit-scrollbar { display: none }`) while preserving smooth scrolling.
+  2. Replaced the discrete step-triggered `gsap.timeline` crumple with continuous 60fps scroll-scrubbed `setProgress(floatIndex)` interpolation (`localP: 0 → 1`) so even a tiny scroll immediately begins creasing and crumpling the outgoing slide frame-by-frame in sync with scroll, and scrolling backward uncrumples/flattens it frame-by-frame in exact reverse.
+- **What we changed**:
+  - `frontend/src/index.css`: hid browser scrollbars on `html` and `body`.
+  - `frontend/src/components/ui/crumpled-paper-reveal.tsx`: replaced `throwSlide`/`recoverSlide` with continuous lerped `setProgress(floatIndex)` in `renderFrame`, and removed unused `gsap` import.
+  - `frontend/src/components/ui/horizontal-feature-reveal.tsx`: wired `ScrollTrigger` `scrub: 0.35` `onUpdate` to `setProgress` and synced `activeIndex`/`thrownIndices`.
+  - Synced all 3 files to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Eliminate the delay/snap-jump feel so the paper responds immediately to any slight scroll and remove the right-side scrollbar.
+
+## Mini Basketball Hoop Above Wastebasket & Shot-Specific Trajectories
+- **What we did**:
+  1. Added a mini translucent architectural basketball hoop (backboard, shooter's square, terracotta rim, and animated swish net) directly above the bottom-left wire-mesh wastebasket.
+  2. Calibrated the Three.js paper-ball landing coordinates directly from live DOM bounding boxes (`hoopRef.getBoundingClientRect()` and `binRef.getBoundingClientRect()`) so every crumpled paper ball passes straight through the hoop rim and drops into the center of the wastebasket.
+  3. Implemented distinct per-slide basketball shot trajectories (`shotType = idx % 6`: clean rainbow swish, backboard bank shot, rim-rattle, high fadeaway, double-rim bounce, and sweeping sky-hook).
+- **What we changed**:
+  - `frontend/src/components/ui/crumpled-paper-reveal.tsx`: added `updateTargets()` DOM calibration and 6 per-slide basketball trajectories through the hoop into the bin.
+  - `frontend/src/components/ui/horizontal-feature-reveal.tsx`: added the SVG mini basketball hoop (`hoopRef`) with `hoopSwish` net animation above `binRef`.
+  - Synced both files to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Align the crumpled paper toss 1:1 with the hoop and wastebasket while giving each chapter a distinct basketball shot reaction.
+
+## Architectural Tempered-Glass Backboard Hoop & Proportional Ball Fit
+- **What we did**: Upgraded the bottom-left basketball hoop to an architectural sharp-cornered tempered-glass backboard (`w-40 md:w-48`, steel corner bolts, shooter's box, heavy steel rim bracket, front/back 3D forged rim arcs, and braided diamond net) with the wastebasket enlarged to `w-24 md:w-28` below, and calibrated `hoopBallScale` (`~54px`) so the crumpled paper ball fits cleanly through the `~100px` rim.
+- **What we changed**:
+  - `frontend/src/components/ui/horizontal-feature-reveal.tsx`: replaced the small hoop SVG with the larger architectural tempered-glass backboard + rim + braided net and enlarged `binRef`.
+  - `frontend/src/components/ui/crumpled-paper-reveal.tsx`: updated `hoopX`/`hoopY` rim center calibration and `hoopBallScale`.
+  - Synced both files to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Give the hoop realistic physical construction and proper size clearance for the crumpled paper ball.
+
+## Compact Architectural Hoop & Proportional Small Paper Ball (`~32px`)
+- **What we did**: Scaled the architectural glass backboard hoop down to a sleek `h-20 w-28 md:h-24 md:w-32` (`~68px` rim) above the `h-24 w-20 md:h-28 md:w-24` (`96px`) wire-mesh wastebasket, and sized the crumpled paper ball down to `~76–110px` at initial crumple and `~32px` at the hoop/bin so it clears the rim and wastebasket naturally.
+- **What we changed**:
+  - `frontend/src/components/ui/horizontal-feature-reveal.tsx`: refined SVG sizes for the backboard hoop (`h-20 w-28 md:h-24 md:w-32`) and wastebasket (`h-24 w-20 md:h-28 md:w-24`).
+  - `frontend/src/components/ui/crumpled-paper-reveal.tsx`: tuned `ballPx` (`76–110px`) and `hoopBallScale` (`~32px`).
+  - Synced both files to `E:\Backend projects\GYM\frontend` and rebuilt both `dist/` folders.
+- **Why**: Keep the corner hoop and wastebasket compact while making the paper ball small enough to pass cleanly through the rim.
+
+## Codebase Cleanup (Unused Files, Fonts & Media)
+- **What we did**: Audited all source files, public assets, and font definitions across `frontend/` and `E:\Backend projects\GYM\frontend`, and removed unused template/experimental leftovers while keeping parked Dark Mode components intact.
+- **What we removed / changed**:
+  - Removed unused source/template files: `src/App.css`, `src/assets/` (`hero.png`, `react.svg`, `vite.svg`), `src/components/CustomCursor.tsx`, `src/components/ui/paper-crumple-data.ts`, `src/components/ui/paperCrumpleBakedData.ts`.
+  - Removed unused public/media/font files: `public/icons.svg`, `public/media/crumpled-paper.webp`, `public/fonts/BlackOpsOne-400-*.woff2`, `public/fonts/Iceland-400-1.woff2`.
+  - Removed unused `Black Ops One` and `Iceland` `@font-face` blocks from `frontend/src/fonts.css`.
+  - Synced cleaned files to `E:\Backend projects\GYM\frontend` and verified `npm run lint`, `npx tsc --noEmit`, and `npm run build` in both directories.
+- **Why**: Keep the repository lean and free of dead experimental files without altering active features or parked Dark Mode code.
