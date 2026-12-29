@@ -1,39 +1,29 @@
+from dotenv import load_dotenv
+from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
+import os 
+from contextlib import contextmanager
 
-from pathlib import Path
-import sqlite3
+load_dotenv()
 
+pool = ConnectionPool(
+  conninfo = os.getenv("DATABASE_URL") or "",
+  min_size = 1,
+  max_size = 5,
+  open = False,
+  kwargs = {"row_factory":dict_row},
+)
 
-def init_db():
+def init_pool():
+  db_url = os.getenv("DATABASE_URL")
+  if not db_url:
+    raise RuntimeError("DATABASE_URL is not set")
+  return pool.open(wait=True)
 
-  #.parent marks the first parent dir here database
-  db_path=Path(__file__).resolve().parent.parent/"data.db"
+def close_pool():
+  return pool.close()
 
-  connection=sqlite3.connect(db_path, timeout=5.0)
-  try:
-    connection.execute("PRAGMA journal_mode=WAL;")
-    connection.execute("""
-     CREATE TABLE IF NOT EXISTS users(
-     id INTEGER PRIMARY KEY AUTOINCREMENT,
-     username TEXT NOT NULL UNIQUE,
-     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)
-    """)
-    connection.execute("""
-      CREATE TABLE IF NOT EXISTS exercises(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL REFERENCES users(id),
-        exercise_name TEXT NOT NULL,
-        reps INTEGER NOT NULL,
-        sets INTEGER NOT NULL,
-        time REAL NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      )
-    """)
-    connection.execute("""
-      CREATE INDEX IF NOT EXISTS idx_exercises_user_date
-      ON exercises(user_id, created_at)
-    """)
-    connection.commit() #saves the changes
-  finally:
-    connection.close()
+@
+
 
 

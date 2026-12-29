@@ -252,7 +252,7 @@ export default function TokyoSkylineHero({
     }
   }, [scrubDistance])
 
-  const bgCol = lightTheme ? '#FAF8F4' : '#0B0B0C'
+  const bgCol = lightTheme ? '#EEF1DA' : '#0B0B0C'
   const textCol = '#FAF8F4'
   const accentCol = lightTheme ? '#F4A286' : '#C8B69E'
 

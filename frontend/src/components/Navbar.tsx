@@ -1,5 +1,5 @@
 import gsap from 'gsap'
-import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTheme } from '../context/ThemeContext'
@@ -40,7 +40,7 @@ const MENU_ITEMS = [
 export function Navbar() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const { isLight, toggleTheme } = useTheme()
+  const { isLight } = useTheme()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [hoveredIdx, setHoveredIdx] = useState(0)
@@ -121,7 +121,7 @@ export function Navbar() {
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           scrolled
             ? isLight
-              ? 'border-b border-[rgba(11,11,12,0.12)] bg-[#FAF8F4]/90 py-3.5 backdrop-blur-md'
+              ? 'border-b border-[rgba(11,11,12,0.12)] bg-[#EEF1DA]/90 py-3.5 backdrop-blur-md'
               : 'border-b border-[rgba(244,241,234,0.12)] bg-[#0B0B0C]/85 py-3.5 backdrop-blur-md'
             : 'bg-transparent py-5'
         }`}
@@ -143,33 +143,8 @@ export function Navbar() {
             />
           </Link>
 
-          {/* Right Controls: Theme Toggle + Studio CTA + Menu Trigger */}
+          {/* Right Controls: Studio CTA + Menu Trigger (Dark mode toggle parked while code remains intact) */}
           <div className="flex shrink-0 items-center gap-2.5 sm:gap-3.5">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle color theme"
-              className={`btn-water group inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2.5 text-xs font-bold uppercase tracking-[0.16em] transition-colors duration-300 ${
-                isLight
-                  ? 'border-[rgba(11,11,12,0.2)] bg-white text-[#0B0B0C] hover:text-[#FAF8F4]'
-                  : 'border-[rgba(244,241,234,0.2)] bg-[#141416]/85 text-[#F4F1EA] hover:text-[#0B0B0C]'
-              }`}
-            >
-              <WaterFillLayer color={isLight ? '#0B0B0C' : '#C8B69E'} />
-              <span className="relative z-10 inline-flex items-center gap-2">
-                {isLight ? (
-                  <>
-                    <Moon className="h-3.5 w-3.5" strokeWidth={2} />
-                    <span className="hidden sm:inline">DARK</span>
-                  </>
-                ) : (
-                  <>
-                    <Sun className="h-3.5 w-3.5" strokeWidth={2} />
-                    <span className="hidden sm:inline">WHITE</span>
-                  </>
-                )}
-              </span>
-            </button>
 
             <WaterLink
               to="/studio"
@@ -221,7 +196,7 @@ export function Navbar() {
           menuOpen ? 'pointer-events-auto' : 'pointer-events-none'
         } ${
           isLight
-            ? 'bg-arch-grid-light bg-[#FAF8F4] text-[#0B0B0C]'
+            ? 'bg-arch-grid-light bg-[#EEF1DA] text-[#0B0B0C]'
             : 'bg-arch-grid-dark bg-studio-glow bg-[#0B0B0C] text-[#F4F1EA]'
         }`}
       >
@@ -281,7 +256,7 @@ export function Navbar() {
             <div
               className={`relative aspect-[4/5] w-full overflow-hidden rounded-3xl border ${
                 isLight
-                  ? 'border-[rgba(11,11,12,0.14)] bg-white'
+                  ? 'border-[rgba(11,11,12,0.14)] bg-[#F6F8EB]'
                   : 'border-[rgba(244,241,234,0.14)] bg-[#141416]'
               }`}
             >

@@ -19,14 +19,8 @@ const ThemeContext = createContext<ThemeContextValue | null>(null)
 const STORAGE_KEY = 'spotter_theme'
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY)
-      return saved === 'ivory' ? 'ivory' : 'obsidian'
-    } catch {
-      return 'obsidian'
-    }
-  })
+  // Dark mode ('obsidian') is temporarily parked out of active use; keep code intact.
+  const [theme] = useState<ThemeMode>('ivory')
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -37,9 +31,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [theme])
 
-  const setTheme = (mode: ThemeMode) => setThemeState(mode)
-  const toggleTheme = () =>
-    setThemeState((prev) => (prev === 'obsidian' ? 'ivory' : 'obsidian'))
+  const setTheme = (_mode: ThemeMode) => {}
+  const toggleTheme = () => {}
 
   return (
     <ThemeContext.Provider

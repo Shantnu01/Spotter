@@ -7,6 +7,13 @@ import { MOVEMENTS } from '../../data/movements'
 import { HeroMotionCanvas } from '../HeroMotionCanvas'
 import { MagneticButton } from '../MagneticButton'
 import { WaterLink } from '../WaterButton'
+import { AlternatingColumnsSection } from './AlternatingColumnsSection'
+import { ExperimentalDoorReveal } from './ExperimentalSectionTransition'
+import { PaintSplashes } from './PaintSplashes'
+import { TextHighlighter } from './TextHighlighter'
+
+// Experimental 4cs-ad.co.jp inspired section-change transitions (set false to disable)
+const EXPERIMENTAL_SECTION_TRANSITIONS = true
 import HorizontalFeatureReveal, {
   type FeatureRevealProperty,
 } from '../ui/horizontal-feature-reveal'
@@ -236,7 +243,7 @@ export function LightLandingView() {
   return (
     <div
       ref={rootRef}
-      className="bg-arch-grid-light bg-[#FAF8F4] text-[#0B0B0C]"
+      className="bg-arch-grid-light bg-[#EEF1DA] text-[#0B0B0C]"
     >
       {/* 1. Experimental Auto-Play Sunset Video Hero (toggle USE_EXPERIMENTAL_VIDEO_HERO=false to roll back) */}
       {USE_EXPERIMENTAL_VIDEO_HERO ? (
@@ -285,7 +292,7 @@ export function LightLandingView() {
                 <a
                   data-magnetic=""
                   href="#movements"
-                  className="btn-water group inline-flex items-center gap-2 rounded-full border border-[rgba(11,11,12,0.25)] bg-white px-7 py-4 text-sm font-bold uppercase tracking-[0.18em] text-[#0B0B0C] transition-colors hover:text-[#FAF8F4]"
+                  className="btn-water group inline-flex items-center gap-2 rounded-full border border-[rgba(11,11,12,0.25)] bg-[#F6F8EB] px-7 py-4 text-sm font-bold uppercase tracking-[0.18em] text-[#0B0B0C] transition-colors hover:text-[#EEF1DA]"
                 >
                   <span
                     className="btn-water-fill"
@@ -317,7 +324,7 @@ export function LightLandingView() {
                 <MagneticButton
                   waterColor="#C45B3B"
                   onClick={() => navigate('/studio')}
-                  className="flex h-40 w-40 flex-col items-center justify-center rounded-full bg-[#0B0B0C] text-center text-xs font-extrabold uppercase tracking-[0.2em] text-[#FAF8F4] shadow-lg md:h-44 md:w-44"
+                  className="flex h-40 w-40 flex-col items-center justify-center rounded-full bg-[#0B0B0C] text-center text-xs font-extrabold uppercase tracking-[0.2em] text-[#EEF1DA] shadow-lg md:h-44 md:w-44"
                 >
                   <div className="flex flex-col items-center gap-2.5">
                     <Play className="h-5 w-5 fill-current" />
@@ -344,7 +351,7 @@ export function LightLandingView() {
           <div
             data-cursor="STUDIO"
             onClick={() => navigate('/studio')}
-            className="light-hero-stage relative mt-10 h-[34vh] min-h-[240px] w-full cursor-pointer overflow-hidden border border-[rgba(11,11,12,0.14)] bg-white p-2 shadow-sm md:h-[38vh]"
+            className="light-hero-stage relative mt-10 h-[34vh] min-h-[240px] w-full cursor-pointer overflow-hidden border border-[rgba(11,11,12,0.14)] bg-[#F6F8EB] p-2 shadow-sm md:h-[38vh]"
           >
             <div className="relative h-full w-full overflow-hidden rounded-[22px]">
               <img
@@ -352,7 +359,7 @@ export function LightLandingView() {
                 alt="SPOTTER architectural training floor"
                 className="light-hero-photo daylight-photo h-full w-full object-cover"
               />
-              <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgba(11,11,12,0.1)] bg-white/95 px-6 py-3.5 backdrop-blur-md">
+              <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgba(11,11,12,0.1)] bg-[#F6F8EB]/95 px-6 py-3.5 backdrop-blur-md">
                 <span className="text-label-bold text-[#C45B3B]">
                   LIVE BIOMECHANICS · FULL DEPTH STANDARD
                 </span>
@@ -369,7 +376,7 @@ export function LightLandingView() {
       {/* 2. Horizontal Feature Reveal (01–07 Movements, preserving exact images, content & Warm Ivory palette) */}
       <div id="movements" className="border-t border-[rgba(11,11,12,0.12)]">
         <HorizontalFeatureReveal
-          bgColor="#FAF8F4"
+          bgColor="#EEF1DA"
           imageParallaxRange={22}
           cardGap={12}
           properties={MOVEMENTS.map<FeatureRevealProperty>((item, idx) => ({
@@ -389,9 +396,10 @@ export function LightLandingView() {
         />
       </div>
 
-      {/* 3. Daylight Philosophy & Diptych */}
-      <section className="border-t border-[rgba(11,11,12,0.12)] bg-[#FAF8F4] py-24 md:py-32">
-        <div className="mx-auto max-w-[1440px] px-6 md:px-12">
+      {/* 3. Daylight Philosophy & Diptych (Normal Smooth Cotton Paper) */}
+      <section className="bg-normal-paper relative border-t border-[rgba(11,11,12,0.12)] py-24 md:py-32">
+        <PaintSplashes zone="studio" />
+        <div className="relative z-10 mx-auto max-w-[1440px] px-6 md:px-12">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <p className="text-label-bold text-[#C45B3B]">
@@ -403,20 +411,21 @@ export function LightLandingView() {
                 NON-NEGOTIABLE.
               </h2>
               <p className="font-body-lg mt-6 text-[#0B0B0C]/75">
-                A spotter doesn’t lift the bar for you—a spotter guards your
-                technique when fatigue arrives. Every set is logged cleanly to
-                your daily volume archive.
+                A spotter doesn’t lift the bar for you—a spotter{' '}
+                <TextHighlighter tone="amber">guards your technique</TextHighlighter>{' '}
+                when fatigue arrives. Every set is logged cleanly to your daily
+                volume archive.
               </p>
             </div>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-7">
-              <div className="light-diptych-frame aspect-[4/3] overflow-hidden rounded-3xl border border-[rgba(11,11,12,0.12)] bg-white p-2">
+              <div className="light-diptych-frame aspect-[4/3] overflow-hidden rounded-3xl border border-[rgba(11,11,12,0.12)] bg-[#F6F8EB] p-2">
                 <img
                   src="/media/studio-interior.jpg"
                   alt="Training floor"
                   className="daylight-photo h-full w-full rounded-2xl object-cover"
                 />
               </div>
-              <div className="light-diptych-frame aspect-[4/3] overflow-hidden rounded-3xl border border-[rgba(11,11,12,0.12)] bg-white p-2">
+              <div className="light-diptych-frame aspect-[4/3] overflow-hidden rounded-3xl border border-[rgba(11,11,12,0.12)] bg-[#F6F8EB] p-2">
                 <img
                   src="/media/spotter-session.jpg"
                   alt="Barbell session"
@@ -428,18 +437,28 @@ export function LightLandingView() {
         </div>
       </section>
 
-      {/* 4. Clean Membership Grid & Light Footer */}
-      <footer className="border-t border-[rgba(11,11,12,0.12)] bg-white pt-24 pb-12">
-        <div className="mx-auto max-w-[1440px] px-6 md:px-12">
+      {/* 4. 4cs-ad Inspired Alternating L->R / R->L Telemetry Columns */}
+      {EXPERIMENTAL_SECTION_TRANSITIONS ? (
+        <ExperimentalDoorReveal label="04 — VERIFIED TELEMETRY">
+          <AlternatingColumnsSection />
+        </ExperimentalDoorReveal>
+      ) : (
+        <AlternatingColumnsSection />
+      )}
+
+      {/* 5. Clean Membership Grid (Pressed Cardstock Paper — Second-Last Section) */}
+      <section className="bg-cardstock-paper relative border-t border-[rgba(11,11,12,0.12)] pt-24 pb-20">
+        <PaintSplashes zone="footer" />
+        <div className="relative z-10 mx-auto max-w-[1440px] px-6 md:px-12">
           <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="text-label-bold text-[#C45B3B]">04 — ACCESS</p>
+              <p className="text-label-bold text-[#C45B3B]">05 — ACCESS</p>
               <h2 className="font-block mt-3 text-[clamp(2.2rem,4.4vw,3.8rem)] leading-[0.94] text-[#0B0B0C]">
                 BUILT FOR DISCIPLINE.
               </h2>
             </div>
-            <p className="font-body-lg max-w-md text-[#0B0B0C]/70">
-              Start immediately in the AI Studio—zero friction, pure movement
+            <p className="font-body-lg max-w-md text-[#0B0B0C]/75">
+              Start immediately in the AI Studio—<TextHighlighter tone="amber">zero friction</TextHighlighter>, pure movement
               precision.
             </p>
           </div>
@@ -450,8 +469,8 @@ export function LightLandingView() {
                 key={tier.code}
                 className={`light-tier-card flex flex-col justify-between rounded-3xl border p-8 md:p-10 ${
                   tier.featured
-                    ? 'border-[#0B0B0C] bg-[#0B0B0C] text-[#FAF8F4]'
-                    : 'border-[rgba(11,11,12,0.14)] bg-[#FAF8F4] text-[#0B0B0C]'
+                    ? 'border-[#0B0B0C] bg-[#0B0B0C] text-[#EEF1DA]'
+                    : 'border-[rgba(11,11,12,0.14)] bg-crumpled-paper text-[#0B0B0C]'
                 }`}
               >
                 <div>
@@ -478,7 +497,7 @@ export function LightLandingView() {
                     </span>
                     <span
                       className={`text-xs font-bold uppercase tracking-[0.16em] ${
-                        tier.featured ? 'text-[#FAF8F4]/70' : 'text-[#0B0B0C]/60'
+                        tier.featured ? 'text-[#EEF1DA]/70' : 'text-[#0B0B0C]/60'
                       }`}
                     >
                       / {tier.cadence}
@@ -487,7 +506,7 @@ export function LightLandingView() {
 
                   <p
                     className={`font-body-lg mt-5 ${
-                      tier.featured ? 'text-[#FAF8F4]/80' : 'text-[#0B0B0C]/75'
+                      tier.featured ? 'text-[#EEF1DA]/80' : 'text-[#0B0B0C]/75'
                     }`}
                   >
                     {tier.description}
@@ -516,8 +535,8 @@ export function LightLandingView() {
                   waterColor={tier.featured ? '#C8B69E' : '#C45B3B'}
                   className={`mt-10 inline-flex items-center justify-between rounded-full px-6 py-4 text-xs font-extrabold uppercase tracking-[0.2em] transition-colors ${
                     tier.featured
-                      ? 'bg-[#FAF8F4] text-[#0B0B0C]'
-                      : 'bg-[#0B0B0C] text-[#FAF8F4]'
+                      ? 'bg-[#EEF1DA] text-[#0B0B0C]'
+                      : 'bg-[#0B0B0C] text-[#EEF1DA]'
                   }`}
                 >
                   <span>{tier.cta}</span>
@@ -526,13 +545,18 @@ export function LightLandingView() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
 
-          <div className="light-footer-wrap mt-24 overflow-hidden border-t border-[rgba(11,11,12,0.14)] pt-12">
+      {/* 6. Light Footer */}
+      <footer className="bg-crumpled-paper relative border-t border-[rgba(11,11,12,0.14)] py-12">
+        <div className="relative z-10 mx-auto max-w-[1440px] px-6 md:px-12">
+          <div className="light-footer-wrap overflow-hidden">
             <div className="light-footer-rise flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-              <p className="font-block text-[clamp(2.6rem,11vw,9.5rem)] leading-[0.82] text-[#0B0B0C]">
+              <p className="font-block inline-block origin-bottom-left pl-0.5 text-[clamp(2.2rem,8.5vw,7.5rem)] leading-[0.82] text-[#0B0B0C] sm:scale-x-[1.45] sm:scale-y-[0.78]">
                 SPOTTER
               </p>
-              <div className="flex flex-col gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#0B0B0C]/65 sm:text-right">
+              <div className="flex shrink-0 flex-col gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#0B0B0C]/65 sm:text-right">
                 <span>ATHLETIC STRENGTH & FORM CLUB</span>
                 <span className="font-mono-tabular text-[#C45B3B]">
                   © 2026 SPOTTER STUDIO

@@ -83,7 +83,7 @@ export function KineticStripSection() {
   return (
     <section
       ref={sectionRef}
-      className="bg-arch-grid-light overflow-hidden border-t border-[rgba(11,11,12,0.12)] bg-[#F4F1EA] py-24 text-[#0B0B0C] md:py-36"
+      className="bg-arch-grid-dark bg-studio-glow overflow-hidden border-t border-[rgba(244,241,234,0.12)] bg-[#111113] py-24 text-[#F4F1EA] md:py-36"
     >
       {/* Fit-Song inspired dual opposing kinetic marquees */}
       <div
@@ -98,10 +98,10 @@ export function KineticStripSection() {
           'BUILT FOR HEAVY IRON',
         ].map((phrase, idx) => (
           <div key={idx} className="flex items-center gap-10">
-            <span className="font-block text-[clamp(2.2rem,5vw,4.6rem)] text-[#0B0B0C]">
+            <span className="font-block text-[clamp(2.2rem,5vw,4.6rem)] text-[#F4F1EA]">
               {phrase}
             </span>
-            <span className="h-3 w-3 rounded-full bg-[#8C6D46]" />
+            <span className="h-3 w-3 rounded-full bg-[#C8B69E]" />
           </div>
         ))}
       </div>
@@ -118,10 +118,10 @@ export function KineticStripSection() {
           'VERIFIED DEPTH',
         ].map((phrase, idx) => (
           <div key={idx} className="flex items-center gap-10">
-            <span className="font-block text-[clamp(2.2rem,5vw,4.6rem)] text-[#8C6D46]">
+            <span className="font-block text-[clamp(2.2rem,5vw,4.6rem)] text-[#C8B69E]">
               {phrase}
             </span>
-            <span className="h-3 w-3 rounded-full bg-[#0B0B0C]" />
+            <span className="h-3 w-3 rounded-full bg-[#F4F1EA]" />
           </div>
         ))}
       </div>
@@ -129,33 +129,33 @@ export function KineticStripSection() {
       {/* Editorial diptych with Phive-style clip-path reveal + parallax */}
       <div className="mx-auto mt-20 grid max-w-[1440px] grid-cols-1 gap-8 px-6 md:grid-cols-12 md:px-12">
         <div className="md:col-span-7">
-          <div className="diptych-frame aspect-[16/10] overflow-hidden rounded-2xl border border-[rgba(11,11,12,0.16)] bg-[#0B0B0C]">
+          <div className="diptych-frame aspect-[16/10] overflow-hidden rounded-2xl border border-[rgba(244,241,234,0.14)] bg-[#141416]">
             <img
               src="/media/studio-interior.jpg"
               alt="Minimalist luxury gym interior"
               className="editorial-photo h-full w-full object-cover object-center"
             />
           </div>
-          <div className="mt-4 flex items-center justify-between text-xs font-bold uppercase tracking-[0.16em] text-[#0B0B0C]/75">
+          <div className="mt-4 flex items-center justify-between text-xs font-bold uppercase tracking-[0.16em] text-[#9E998E]">
             <span>04 — ARCHITECTURAL TRAINING FLOOR</span>
-            <span className="font-mono-tabular text-[#8C6D46]">24/7 TELEMETRY</span>
+            <span className="font-mono-tabular text-[#C8B69E]">24/7 TELEMETRY</span>
           </div>
         </div>
 
         <div className="flex flex-col justify-between md:col-span-5">
-          <div className="diptych-frame aspect-[4/3] overflow-hidden rounded-2xl border border-[rgba(11,11,12,0.16)] bg-[#0B0B0C]">
+          <div className="diptych-frame aspect-[4/3] overflow-hidden rounded-2xl border border-[rgba(244,241,234,0.14)] bg-[#141416]">
             <img
               src="/media/spotter-session.jpg"
               alt="Spotter guided heavy barbell session"
               className="editorial-photo-mono h-full w-full object-cover object-center"
             />
           </div>
-          <div className="mt-8 border-t border-[rgba(11,11,12,0.16)] pt-6">
-            <p className="font-grotesk-bold text-xl uppercase leading-snug text-[#0B0B0C] md:text-2xl">
+          <div className="mt-8 border-t border-[rgba(244,241,234,0.14)] pt-6">
+            <p className="font-grotesk-bold text-xl uppercase leading-snug text-[#F4F1EA] md:text-2xl">
               “A SPOTTER DOESN’T LIFT THE BAR FOR YOU. A SPOTTER GUARDS YOUR FORM
               WHEN FATIGUE ARRIVES.”
             </p>
-            <p className="text-label-bold mt-3 text-[#8C6D46]">
+            <p className="text-label-bold mt-3 text-[#C8B69E]">
               SPOTTER CLUB STANDARD
             </p>
           </div>

@@ -1,3 +1,4 @@
+@import "./fonts.css";
 @import "tailwindcss";
 
 @layer base {
@@ -5,8 +6,8 @@
     --bg-obsidian: #0b0b0c;
     --bg-charcoal: #141416;
     --bg-stone: #f4f1ea;
-    --bg-ivory: #faf8f4;
-    --bg-card-white: #ffffff;
+    --bg-ivory: #eef1da;
+    --bg-card-white: #f6f8eb;
     --text-stone: #f4f1ea;
     --text-ink: #0b0b0c;
     --text-muted: #9e998e;
@@ -22,8 +23,15 @@
   html {
     background-color: var(--bg-obsidian);
     color: var(--text-stone);
-    font-family: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Special Elite', 'Space Grotesk', sans-serif;
     scroll-behavior: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
   }
 
   html[data-theme='ivory'] {
@@ -38,31 +46,31 @@
 
 /* Heavyweight Block Lettering */
 .font-block {
-  font-family: 'Syne', sans-serif;
-  font-weight: 800;
+  font-family: 'Rubik Distressed', 'Syne', sans-serif;
+  font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: -0.035em;
+  letter-spacing: 0.01em;
 }
 
 .font-grotesk-bold {
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-family: 'Special Elite', 'Space Grotesk', sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
 }
 
 /* Upscaled, highly legible body typography */
 .font-body-lg {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(1.0625rem, 1.2vw, 1.25rem);
+  font-family: 'Special Elite', 'Space Grotesk', sans-serif;
+  font-size: clamp(1.0625rem, 1.25vw, 1.25rem);
   line-height: 1.6;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .text-label-bold {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font-family: 'Special Elite', 'Space Grotesk', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
@@ -71,7 +79,7 @@
 }
 
 .font-mono-tabular {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Special Elite', 'JetBrains Mono', monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -96,13 +104,91 @@
   background-size: 25% 100%;
 }
 
-.bg-arch-grid-light {
-  background-image: linear-gradient(
-    to right,
-    rgba(11, 11, 12, 0.06) 1px,
-    transparent 1px
-  );
-  background-size: 25% 100%;
+.bg-arch-grid-light,
+.bg-crumpled-paper {
+  background-color: #eef1da;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Cfilter id='crumple' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.014' numOctaves='4' seed='11' result='folds'/%3E%3CfeDiffuseLighting in='folds' lighting-color='%23EEF1DA' surfaceScale='3.4' diffuseConstant='1.02' result='lit'%3E%3CfeDistantLight azimuth='48' elevation='56'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23crumple)' opacity='0.44'/%3E%3C/svg%3E"),
+    linear-gradient(
+      to right,
+      rgba(11, 11, 12, 0.055) 1px,
+      transparent 1px
+    );
+  background-size: 512px 512px, 25% 100%;
+  background-repeat: repeat, repeat;
+}
+
+/* Smooth normal archival cotton paper (Section 3) */
+.bg-normal-paper {
+  background-color: #f7f5ec;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cfilter id='tooth'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23tooth)' opacity='0.035'/%3E%3C/svg%3E"),
+    linear-gradient(
+      to right,
+      rgba(11, 11, 12, 0.045) 1px,
+      transparent 1px
+    );
+  background-size: 240px 240px, 25% 100%;
+  background-repeat: repeat, repeat;
+}
+
+/* Folded brown kraft paper with realistic crease lines & fiber grain (Section 4) */
+.bg-folded-kraft {
+  background-color: #d5bc96;
+  background-image:
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      transparent 31.8%,
+      rgba(68, 44, 18, 0.14) 32.8%,
+      rgba(255, 248, 232, 0.52) 33.1%,
+      rgba(68, 44, 18, 0.06) 34.4%,
+      transparent 36.5%,
+      transparent 66.2%,
+      rgba(68, 44, 18, 0.12) 67.1%,
+      rgba(255, 248, 232, 0.48) 67.4%,
+      rgba(68, 44, 18, 0.05) 68.8%,
+      transparent 71%
+    ),
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      transparent 48.6%,
+      rgba(68, 44, 18, 0.13) 49.7%,
+      rgba(255, 248, 232, 0.44) 50%,
+      rgba(68, 44, 18, 0.06) 51.4%,
+      transparent 53.5%
+    ),
+    linear-gradient(
+      132deg,
+      transparent 0%,
+      transparent 76%,
+      rgba(68, 44, 18, 0.11) 77%,
+      rgba(255, 248, 232, 0.36) 77.3%,
+      transparent 79%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cfilter id='kraft'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23kraft)' opacity='0.11'/%3E%3C/svg%3E"),
+    linear-gradient(
+      to right,
+      rgba(44, 30, 14, 0.07) 1px,
+      transparent 1px
+    );
+  background-size: 100% 100%, 100% 100%, 100% 100%, 320px 320px, 25% 100%;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
+}
+
+/* Pressed sage-stone cardstock paper (Section 5) */
+.bg-cardstock-paper {
+  background-color: #bfc4b5;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cfilter id='felt'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.42' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23felt)' opacity='0.08'/%3E%3C/svg%3E"),
+    linear-gradient(
+      to right,
+      rgba(11, 11, 12, 0.06) 1px,
+      transparent 1px
+    );
+  background-size: 280px 280px, 25% 100%;
+  background-repeat: repeat, repeat;
 }
 
 /* Warm bronze studio spotlight ambient depth */

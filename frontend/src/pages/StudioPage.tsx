@@ -173,7 +173,7 @@ export function StudioPage() {
     <main
       className={`min-h-screen pt-28 pb-20 transition-colors duration-500 ${
         isLight
-          ? 'bg-arch-grid-light bg-[#FAF8F4] text-[#0B0B0C]'
+          ? 'bg-arch-grid-light bg-[#EEF1DA] text-[#0B0B0C]'
           : 'bg-arch-grid-dark bg-studio-glow bg-[#0B0B0C] text-[#F4F1EA]'
       }`}
     >
@@ -198,7 +198,7 @@ export function StudioPage() {
               <span
                 className={`rounded-full border px-3 py-0.5 font-mono-tabular text-[10px] font-bold uppercase tracking-[0.12em] sm:text-xs ${
                   isLight
-                    ? 'border-[rgba(11,11,12,0.16)] bg-white text-[#0B0B0C]/70'
+                    ? 'border-[rgba(11,11,12,0.16)] bg-[#F6F8EB] text-[#0B0B0C]/70'
                     : 'border-[rgba(244,241,234,0.16)] text-[#9E998E]'
                 }`}
               >
@@ -217,7 +217,7 @@ export function StudioPage() {
             <div
               className={`flex items-center gap-4 rounded-full border px-5 py-3 ${
                 isLight
-                  ? 'border-[rgba(11,11,12,0.14)] bg-white'
+                  ? 'border-[rgba(11,11,12,0.14)] bg-[#F6F8EB]'
                   : 'border-[rgba(244,241,234,0.12)] bg-[#141416]'
               }`}
             >
@@ -241,7 +241,7 @@ export function StudioPage() {
           <section
             className={`mx-auto mt-16 max-w-xl rounded-3xl border p-8 md:p-12 ${
               isLight
-                ? 'border-[rgba(11,11,12,0.14)] bg-white'
+                ? 'border-[rgba(11,11,12,0.14)] bg-[#F6F8EB]'
                 : 'border-[rgba(244,241,234,0.12)] bg-[#141416]'
             }`}
           >
@@ -289,7 +289,7 @@ export function StudioPage() {
                   placeholder="e.g. elena_vance"
                   className={`mt-2 w-full rounded-xl border px-4 py-4 text-base font-medium focus:outline-none ${
                     isLight
-                      ? 'border-[rgba(11,11,12,0.2)] bg-[#FAF8F4] text-[#0B0B0C] placeholder:text-[#0B0B0C]/40 focus:border-[#0B0B0C]'
+                      ? 'border-[rgba(11,11,12,0.2)] bg-[#EEF1DA] text-[#0B0B0C] placeholder:text-[#0B0B0C]/40 focus:border-[#0B0B0C]'
                       : 'border-[rgba(244,241,234,0.16)] bg-[#0B0B0C] text-[#F4F1EA] placeholder:text-[#9E998E]/50 focus:border-[#C8B69E]'
                   }`}
                 />
@@ -303,7 +303,7 @@ export function StudioPage() {
                 type="submit"
                 className={`w-full rounded-full py-4 text-xs font-extrabold uppercase tracking-[0.22em] transition-colors ${
                   isLight
-                    ? 'bg-[#0B0B0C] text-[#FAF8F4] hover:bg-[#C45B3B]'
+                    ? 'bg-[#0B0B0C] text-[#EEF1DA] hover:bg-[#C45B3B]'
                     : 'bg-[#F4F1EA] text-[#0B0B0C] hover:bg-[#C8B69E]'
                 }`}
               >
@@ -429,7 +429,7 @@ export function StudioPage() {
               <div
                 className={`rounded-3xl border p-6 ${
                   isLight
-                    ? 'border-[rgba(11,11,12,0.14)] bg-white'
+                    ? 'border-[rgba(11,11,12,0.14)] bg-[#F6F8EB]'
                     : 'border-[rgba(244,241,234,0.12)] bg-[#141416]'
                 }`}
               >
@@ -459,7 +459,7 @@ export function StudioPage() {
                   <div
                     className={`rounded-2xl border p-3 sm:p-4 ${
                       isLight
-                        ? 'border-[rgba(11,11,12,0.1)] bg-[#FAF8F4]'
+                        ? 'border-[rgba(11,11,12,0.1)] bg-[#EEF1DA]'
                         : 'border-[rgba(244,241,234,0.08)] bg-[#0B0B0C]'
                     }`}
                   >
@@ -477,7 +477,7 @@ export function StudioPage() {
                   <div
                     className={`rounded-2xl border p-3 sm:p-4 ${
                       isLight
-                        ? 'border-[rgba(11,11,12,0.1)] bg-[#FAF8F4]'
+                        ? 'border-[rgba(11,11,12,0.1)] bg-[#EEF1DA]'
                         : 'border-[rgba(244,241,234,0.08)] bg-[#0B0B0C]'
                     }`}
                   >
@@ -506,7 +506,7 @@ export function StudioPage() {
                   <div
                     className={`rounded-2xl border p-3 sm:p-4 ${
                       isLight
-                        ? 'border-[rgba(11,11,12,0.1)] bg-[#FAF8F4]'
+                        ? 'border-[rgba(11,11,12,0.1)] bg-[#EEF1DA]'
                         : 'border-[rgba(244,241,234,0.08)] bg-[#0B0B0C]'
                     }`}
                   >
@@ -528,7 +528,7 @@ export function StudioPage() {
               <div
                 className={`rounded-3xl border p-6 ${
                   isLight
-                    ? 'border-[rgba(11,11,12,0.14)] bg-white'
+                    ? 'border-[rgba(11,11,12,0.14)] bg-[#F6F8EB]'
                     : 'border-[rgba(244,241,234,0.12)] bg-[#141416]'
                 }`}
               >
@@ -557,7 +557,7 @@ export function StudioPage() {
                       }
                       className={`mt-2 w-full rounded-xl border px-4 py-3.5 text-base font-medium focus:outline-none disabled:opacity-50 ${
                         isLight
-                          ? 'border-[rgba(11,11,12,0.18)] bg-[#FAF8F4] text-[#0B0B0C] focus:border-[#0B0B0C]'
+                          ? 'border-[rgba(11,11,12,0.18)] bg-[#EEF1DA] text-[#0B0B0C] focus:border-[#0B0B0C]'
                           : 'border-[rgba(244,241,234,0.16)] bg-[#0B0B0C] text-[#F4F1EA] focus:border-[#C8B69E]'
                       }`}
                     >
@@ -589,7 +589,7 @@ export function StudioPage() {
                         }
                         className={`font-mono-tabular mt-2 w-full rounded-xl border px-4 py-3.5 text-base font-bold focus:outline-none disabled:opacity-50 ${
                           isLight
-                            ? 'border-[rgba(11,11,12,0.18)] bg-[#FAF8F4] text-[#0B0B0C] focus:border-[#0B0B0C]'
+                            ? 'border-[rgba(11,11,12,0.18)] bg-[#EEF1DA] text-[#0B0B0C] focus:border-[#0B0B0C]'
                             : 'border-[rgba(244,241,234,0.16)] bg-[#0B0B0C] text-[#F4F1EA] focus:border-[#C8B69E]'
                         }`}
                       />
@@ -615,7 +615,7 @@ export function StudioPage() {
                         }
                         className={`font-mono-tabular mt-2 w-full rounded-xl border px-4 py-3.5 text-base font-bold focus:outline-none disabled:opacity-50 ${
                           isLight
-                            ? 'border-[rgba(11,11,12,0.18)] bg-[#FAF8F4] text-[#0B0B0C] focus:border-[#0B0B0C]'
+                            ? 'border-[rgba(11,11,12,0.18)] bg-[#EEF1DA] text-[#0B0B0C] focus:border-[#0B0B0C]'
                             : 'border-[rgba(244,241,234,0.16)] bg-[#0B0B0C] text-[#F4F1EA] focus:border-[#C8B69E]'
                         }`}
                       />
@@ -635,7 +635,7 @@ export function StudioPage() {
                         onClick={handleStartWorkout}
                         className={`flex w-full items-center justify-center gap-2.5 rounded-full py-4 text-xs font-extrabold uppercase tracking-[0.2em] transition-colors ${
                           isLight
-                            ? 'bg-[#0B0B0C] text-[#FAF8F4] hover:bg-[#C45B3B]'
+                            ? 'bg-[#0B0B0C] text-[#EEF1DA] hover:bg-[#C45B3B]'
                             : 'bg-[#F4F1EA] text-[#0B0B0C] hover:bg-[#C8B69E]'
                         }`}
                       >

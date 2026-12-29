@@ -44,7 +44,7 @@ export function HistoryPage() {
     <main
       className={`min-h-screen pt-28 pb-24 transition-colors duration-500 ${
         isLight
-          ? 'bg-arch-grid-light bg-[#FAF8F4] text-[#0B0B0C]'
+          ? 'bg-arch-grid-light bg-[#EEF1DA] text-[#0B0B0C]'
           : 'bg-arch-grid-dark bg-studio-glow bg-[#0B0B0C] text-[#F4F1EA]'
       }`}
     >
@@ -75,7 +75,7 @@ export function HistoryPage() {
             to="/studio"
             className={`inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-xs font-extrabold uppercase tracking-[0.2em] transition-colors ${
               isLight
-                ? 'bg-[#0B0B0C] text-[#FAF8F4] hover:bg-[#C45B3B]'
+                ? 'bg-[#0B0B0C] text-[#EEF1DA] hover:bg-[#C45B3B]'
                 : 'bg-[#F4F1EA] text-[#0B0B0C] hover:bg-[#C8B69E]'
             }`}
           >
@@ -88,7 +88,7 @@ export function HistoryPage() {
         <div
           className={`mt-10 grid grid-cols-1 divide-y border md:grid-cols-3 md:divide-x md:divide-y-0 ${
             isLight
-              ? 'divide-[rgba(11,11,12,0.12)] border-[rgba(11,11,12,0.12)] bg-white'
+              ? 'divide-[rgba(11,11,12,0.12)] border-[rgba(11,11,12,0.12)] bg-[#F6F8EB]'
               : 'divide-[rgba(244,241,234,0.12)] border-[rgba(244,241,234,0.12)] bg-[#141416]'
           }`}
         >
@@ -175,10 +175,10 @@ export function HistoryPage() {
               className={`rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] transition-colors ${
                 filter === item
                   ? isLight
-                    ? 'bg-[#0B0B0C] text-[#FAF8F4]'
+                    ? 'bg-[#0B0B0C] text-[#EEF1DA]'
                     : 'bg-[#C8B69E] text-[#0B0B0C]'
                   : isLight
-                    ? 'border border-[rgba(11,11,12,0.16)] bg-white text-[#0B0B0C]/75 hover:border-[#0B0B0C]'
+                    ? 'border border-[rgba(11,11,12,0.16)] bg-[#F6F8EB] text-[#0B0B0C]/75 hover:border-[#0B0B0C]'
                     : 'border border-[rgba(244,241,234,0.14)] text-[#9E998E] hover:border-[#C8B69E] hover:text-[#F4F1EA]'
               }`}
             >
@@ -191,7 +191,7 @@ export function HistoryPage() {
         <div
           className={`mt-8 overflow-x-auto rounded-3xl border ${
             isLight
-              ? 'border-[rgba(11,11,12,0.14)] bg-white'
+              ? 'border-[rgba(11,11,12,0.14)] bg-[#F6F8EB]'
               : 'border-[rgba(244,241,234,0.12)] bg-[#141416]'
           }`}
         >
@@ -223,7 +223,7 @@ export function HistoryPage() {
                 <tr
                   key={`${row.date}-${row.exercise}-${idx}`}
                   className={`transition-colors ${
-                    isLight ? 'hover:bg-[#FAF8F4]' : 'hover:bg-[#1B1B1E]'
+                    isLight ? 'hover:bg-[#EEF1DA]' : 'hover:bg-[#1B1B1E]'
                   }`}
                 >
                   <td
@@ -256,7 +256,7 @@ export function HistoryPage() {
                   <td className="hidden px-6 py-5 md:table-cell">
                     <div
                       className={`h-2 w-44 overflow-hidden rounded-full ${
-                        isLight ? 'bg-[#ECE8DF]' : 'bg-[#0B0B0C]'
+                        isLight ? 'bg-[#E4E9CB]' : 'bg-[#0B0B0C]'
                       }`}
                     >
                       <div

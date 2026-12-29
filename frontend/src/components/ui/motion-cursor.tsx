@@ -89,8 +89,10 @@ export function Stage({
             setTarget(mag.getBoundingClientRect())
             return
           }
-          const text = el.closest('[data-cursor-text]') as HTMLElement | null
-          if (text) {
+          const text = el.closest(
+            '[data-cursor-text], h1, h2, h3, h4, h5, h6, p, span, a, li, blockquote, label, strong, em, small, button',
+          ) as HTMLElement | null
+          if (text && text.textContent?.trim()) {
             const lh = parseFloat(getComputedStyle(text).lineHeight)
             setCaret(Number.isFinite(lh) ? lh : 18)
             setKind('text')
@@ -113,6 +115,7 @@ export function Cursor({
   offset = { x: 0, y: 0 },
   spring: springCfg,
   magnetic,
+  textSize,
   variants = {},
   style,
   className,
@@ -123,6 +126,7 @@ export function Cursor({
   offset?: { x: number; y: number }
   spring?: { stiffness?: number; damping?: number }
   magnetic?: boolean | { morph?: boolean; snap?: number }
+  textSize?: number
   variants?: Variants
   style?: CSSProperties
   className?: string
@@ -132,10 +136,12 @@ export function Cursor({
   const pointer = usePointerPosition()
   const rawX = useMotionValue(0)
   const rawY = useMotionValue(0)
-  const baseW = Number(style?.width ?? 16)
-  const baseH = Number(style?.height ?? 16)
-  const w = useMotionValue(baseW)
-  const h = useMotionValue(baseH)
+  const baseW = Number(style?.width ?? 24)
+  const baseH = Number(style?.height ?? 24)
+  const rawW = useMotionValue(baseW)
+  const rawH = useMotionValue(baseH)
+  const w = useSpring(rawW, { stiffness: 320, damping: 28 })
+  const h = useSpring(rawH, { stiffness: 320, damping: 28 })
   const opts =
     springCfg ??
     (follow ? { stiffness: 140, damping: 18 } : { stiffness: 900, damping: 55 })
@@ -164,34 +170,43 @@ export function Cursor({
         rawX.set(px + (tx - px) * snap)
         rawY.set(py + (ty - py) * snap)
         if (morph) {
-          w.set(targetBoundingBox.width)
-          h.set(targetBoundingBox.height)
+          rawW.set(targetBoundingBox.width)
+          rawH.set(targetBoundingBox.height)
         } else {
-          w.set(baseW)
-          h.set(baseH)
+          rawW.set(baseW)
+          rawH.set(baseH)
         }
         return
       }
       if (kind === 'text') {
         rawX.set(px)
         rawY.set(py)
-        w.set(2)
-        h.set(caret)
+        if (textSize) {
+          rawW.set(textSize)
+          rawH.set(textSize)
+        } else {
+          rawW.set(2)
+          rawH.set(caret)
+        }
         return
       }
       rawX.set(pointer.x.get() ? px : (fixed ? window.innerWidth : sr.width) / 2)
       rawY.set(
         pointer.y.get() ? py : (fixed ? window.innerHeight : sr.height) / 2,
       )
-      w.set(baseW)
-      h.set(baseH)
+      rawW.set(baseW)
+      rawH.set(baseH)
     }
 
     const stage = stageRef.current
     if (stage) {
-      const sr = stage.getBoundingClientRect()
-      rawX.set((fixed ? window.innerWidth : sr.width) / 2)
-      rawY.set((fixed ? window.innerHeight : sr.height) / 2)
+      if (pointer.x.get() === 0 && pointer.y.get() === 0) {
+        const sr = stage.getBoundingClientRect()
+        rawX.set((fixed ? window.innerWidth : sr.width) / 2)
+        rawY.set((fixed ? window.innerHeight : sr.height) / 2)
+      } else {
+        sync()
+      }
     }
 
     const ux = pointer.x.on('change', sync)
@@ -217,8 +232,9 @@ export function Cursor({
     snap,
     stageRef,
     targetBoundingBox,
-    w,
-    h,
+    textSize,
+    rawW,
+    rawH,
   ])
 
   const variantKey =
