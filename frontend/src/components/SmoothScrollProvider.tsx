@@ -51,7 +51,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     <Stage
       className={`film-grain min-h-screen transition-colors duration-500 ${
         isLight
-          ? 'bg-[#FAF8F4] text-[#0B0B0C]'
+          ? 'bg-[#EEF1DA] text-[#0B0B0C]'
           : 'bg-[#0B0B0C] text-[#F4F1EA]'
       }`}
     >
@@ -60,32 +60,30 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
         <Cursor
           fixed
           follow
+          spring={{ stiffness: 650, damping: 42 }}
           magnetic={{ morph: true, snap: 0.35 }}
+          textSize={46}
           className="rounded-full"
           style={{
-            width: 16,
-            height: 16,
-            backgroundColor: isLight ? '#C45B3B' : '#C8B69E',
-            mixBlendMode: isLight ? 'normal' : 'difference',
+            width: 26,
+            height: 26,
+            backgroundColor: '#FFFFFF',
+            mixBlendMode: 'difference',
           }}
           variants={{
             default: {
               scale: 1,
-              backgroundColor: isLight ? '#C45B3B' : '#C8B69E',
-              opacity: 0.9,
+              backgroundColor: '#FFFFFF',
+              opacity: 1,
             },
             text: {
-              backgroundColor: isLight ? '#0B0B0C' : '#F4F1EA',
+              scale: 1,
+              backgroundColor: '#FFFFFF',
               opacity: 1,
             },
             magnetic: {
-              backgroundColor: isLight
-                ? 'rgba(196, 91, 59, 0.16)'
-                : 'rgba(200, 182, 158, 0.2)',
-              border: isLight
-                ? '1.5px solid #C45B3B'
-                : '1.5px solid #C8B69E',
-              opacity: 1,
+              backgroundColor: '#FFFFFF',
+              opacity: 0.9,
             },
             pressed: {
               scale: 0.85,

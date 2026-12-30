@@ -196,10 +196,10 @@ export function StudioTiersFooter() {
         {/* Oversized architectural block wordmark */}
         <div className="footer-wordmark-wrap mt-24 overflow-hidden border-t border-[rgba(244,241,234,0.14)] pt-12">
           <div className="footer-wordmark-rise flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-            <p className="font-block text-[clamp(2.6rem,11vw,9.5rem)] leading-[0.82] text-[#F4F1EA]/95">
+            <p className="font-block inline-block origin-bottom-left pl-0.5 text-[clamp(2.2rem,8.5vw,7.5rem)] leading-[0.82] text-[#F4F1EA]/95 sm:scale-x-[1.45] sm:scale-y-[0.78]">
               SPOTTER
             </p>
-            <div className="flex flex-col gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#9E998E] sm:text-right">
+            <div className="flex shrink-0 flex-col gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#9E998E] sm:text-right">
               <span>ATHLETIC STRENGTH & FORM CLUB</span>
               <span className="font-mono-tabular text-[#C8B69E]">
                 © 2026 SPOTTER STUDIO

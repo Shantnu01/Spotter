@@ -1,35 +1,40 @@
-import sqlite3
-from pathlib import Path
-
-DB_PATH = Path(__file__).resolve().parent.parent / "data.db"
-
+from .db import get_conn
+import hashlib
+import secrets
+import hmac
 
 def get_user(username: str):
-    connection = sqlite3.connect(DB_PATH, timeout=5.0)
-    connection.row_factory = sqlite3.Row
-    try:
-        cursor = connection.execute(
-            "SELECT id, username, created_at FROM users WHERE username = ?",
-            (username,),
+    with get_conn() as conn:
+        cursor = conn.execute(
+            "SELECT id, username, password_hash, created_at FROM users WHERE username = %s",
+            (username,)
         )
         return cursor.fetchone()
-    finally:
-        connection.close()
+    
+    
+   
 
 
-def create_user(username: str):
-    connection = sqlite3.connect(DB_PATH, timeout=5.0)
-    connection.row_factory = sqlite3.Row
-    try:
-        cursor = connection.execute(
-            "INSERT INTO users (username) VALUES (?)",
-            (username,),
+def create_user(username: str,password):
+    with get_conn() as conn:
+        cursor = conn.execute(
+            "INSERT INTO users (username,password_hash) VALUES (%s , %s ) RETURNING id,username,created_at",
+            (username,password)
         )
-        user = connection.execute(
-            "SELECT id, username, created_at FROM users WHERE id = ?",
-            (cursor.lastrowid,),
-        ).fetchone()
-        connection.commit()
-        return user
-    finally:
-        connection.close()
+        return cursor.fetchone()
+       
+
+def hash_password(password:str)->str:
+    salt=secrets.token_bytes(16)
+    digest=hashlib.scrypt(password.encode(),salt=salt,n=2**14,r=8,p=1)
+    return f"{salt.hex()}:{digest.hex()}"
+
+def verify_password(password:str,stored:str | None)->bool:
+    if not stored or ":" not in stored:
+        return False
+    salt_hex,digest_hex=stored.split(":",1)
+    salt=bytes.fromhex(salt_hex)
+    expected = bytes.fromhex(digest_hex)
+    actual=hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
+    return hmac.compare_digest(actual, expected)
+

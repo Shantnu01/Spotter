@@ -1,35 +1,72 @@
-# Future Plan — Competitive Gym Rooms (Post-Frontend & LangGraph)
+# Future Plan — Staged Roadmap (Single-User First → Multi-User Live Gym)
 
-> **Prerequisite:** Complete **Frontend** and **LangGraph Voice Coaching** first. Keep the existing solo workout mode (`POST /workouts`, `aiortc` 1:1 WebRTC, `/workouts/{workout_id}/events`) intact.
-
----
-
-## 1. Media & Scaling Architecture (Discord-Style SFU)
-- **LiveKit SFU:** Handles multi-user video and audio routing between the trainer and apprentices without the backend decoding video streams.
-- **Client Pose → Server Scoring:** Each apprentice's browser runs MediaPipe Pose locally and streams compact landmark coordinates over WebSocket to FastAPI. FastAPI runs the existing `get_detector(exercise)` classes to compute authoritative reps, form metrics, and points with minimal server CPU load.
-
-## 2. Room Modes & Access
-- **Join Flow:** Rooms use a short **6-character invite code** (in-memory active room + leaderboard).
-- **Host / Mode Selection on Creation:**
-  - **Trainer Mode:** Trainer can lock/set an exercise for the room or allow free choice, and view all apprentices' video, audio, and live scores.
-  - **Friends Mode:** Every participant chooses their own exercise and competes on the shared live leaderboard.
-
-## 3. Form-Weighted Scoring & Live Leaderboard
-- **Points Formula:** Each completed rep earns base points (e.g. `10` pts) scaled by form quality during that rep (`100%` for good form, `50%` for minor form issues, `0–25%` for poor form) plus a set-completion bonus.
-- **Live Leaderboard:** FastAPI broadcasts rank and score updates over WebSocket to the trainer and every participant in the room.
-
-## 4. Audio & Voice Coaching Coordination
-- **Trainer Audio:** Broadcasts to the room via LiveKit.
-- **LangGraph AI Voice Coach:** Plays privately to each apprentice and **auto-ducks/pauses** whenever the trainer is speaking.
-
-## 5. Persistence (SQLite)
-- Active room state and live leaderboard stay in memory for low-latency updates.
-- Each user's completed sets (existing `exercises` table) and final room score/rank persist to SQLite when the room or session ends.
-
+> **Rule:** Keep the existing solo workout mode (`POST /workouts`, `aiortc` 1:1 WebRTC, `/workouts/{workout_id}/events`) working at every step. Build and harden all **Phase A (Single-User)** services before adding **Phase B (Multi-User Live Gym)** infrastructure.
 
 ---
 
-## 6. Exercise Library & Reusable Routines (Catalog Reference)
+## Phase A — Single-User Services (Build & Harden First)
+
+### A1. Foundation Polish (Current Priority)
+1. **PostgreSQL (Supabase) + Connection Pooling:** Replace SQLite (`data.db`) with `psycopg` + `psycopg_pool` (`min_size=1, max_size=5`), `?sslmode=require`, and `DATABASE_URL` in `.env`.
+2. **Real Auth:** Password hashing, `register` / `login` / `logout`, and DB-backed sessions (or JWT) so sessions survive restarts.
+3. **Error Handling & Logging:** Structured `logging` (no `print()`), explicit error logging on Groq/gTTS fallbacks, and safe global FastAPI error handlers without leaking sensitive data.
+
+### A2. Fitness Profile, Exercise Catalog & Greedy Recommendation System (Stages 1–2)
+- **Stage 1 (Profile & Catalog):**
+  - Store user goals, availability, equipment, and clinician-provided restrictions in PostgreSQL.
+  - Store the 12-exercise library and 10 reusable routines (plus `Plank` & `Crunches` detectors).
+  - **Eligibility Service:** Strictly exclude any exercise conflicting with stored restrictions or missing required equipment.
+- **Stage 2 (Greedy Recommendation System):**
+  - **Why greedy:** Zero LLM cost, `< 5 ms` deterministic Python + SQL, no cold-start issues, 100% explainable, and safety-first.
+  - **Step 1 — Hard Filter (Safety First):** Run the eligibility service before any ranking. Never surface a restricted exercise.
+  - **Step 2 — Deterministic Greedy Score:** Rank eligible exercises using a simple weighted score:
+    - **Goal match** (aligns with user's active goal: strength, hypertrophy, endurance, mobility)
+    - **Recency / Rotation penalty** (down-rank exercises completed in the last 24–48 hours)
+    - **Muscle-group balance** (boost under-trained muscle groups from recent workout history)
+  - **Step 3 — Stable Slots & Single-Slot Replacement:**
+    - **1 Daily Exercise:** Top-ranked eligible exercise for today (pinned for the day unless completed/dismissed).
+    - **3 Rotating Suggestions:** Next 3 distinct eligible exercises, saved per user/date so page refreshes stay stable. Completing or dismissing slot `i` replaces **only** slot `i` with the next highest-ranked eligible exercise not already shown.
+    - **Discovery List:** Remaining eligible exercises and matching routines from the 10-routine catalog.
+    - **Empty-slot rule:** If no eligible exercise remains for a slot, return an empty result cleanly.
+
+### A3. AI Planners, Tracking & Adaptive Training (Stages 3–6)
+- **Stage 3 (Exercise Planner & Enrollment):** LangGraph `StateGraph`, checkpoints, Groq structured output, `interrupt()` approval before saving enrollment.
+- **Stage 4 (Workout Scheduling & Tracking):** Read today's scheduled workouts, record results idempotently, and emit `workout_completed`.
+- **Stage 5 (Coordination & Adaptive Training):** Review graph loading all active enrollments + recent performance, proposing future session edits with approval.
+- **Stage 6 (Diet Planner & Food Tracking):** Multi-turn diet graph with allergy/restriction validation + FastAPI meal logging.
+
+### A4. Personal Conversational Coach & Reliability (Stages 7–9)
+- **Stage 7 (Central Conversational Coach):** Message state, read-only user-scoped history tools, routing to exercise/diet/adaptation graphs.
+- **Stage 8 (Proactive Monitoring):** Event-triggered check-ins, bounded retries, idempotent actions, revalidation before applying pending proposals.
+- **Stage 9 (Integration, Safety & Reliability):** Restart-safe checkpoints, strict user data isolation, clear model-failure handling, and sanitized logs.
+
+---
+
+## Phase B — Multi-User & Live Gym Services (Scale & Social Second)
+
+### B1. Client-Side Pose & Server Authority (Scale Prep)
+- **Browser MediaPipe:** Run MediaPipe Pose in the browser (model cached via CDN) and stream compact landmark/rep events over WebSocket instead of continuous solo video.
+- **Server Authority:** FastAPI runs `get_detector(exercise)` / rep-sequence validation, owns official scoring, and enforces rate limits + replay checks.
+
+### B2. Redis Shared Live State & Audio Cache
+- Use Redis for active room state, live leaderboards, rate limiting, multi-server cooldowns, and cached common `gTTS` MP3 audio.
+
+### B3. Competitive Gym Rooms
+- **Media & Scaling (Discord-Style SFU):** **LiveKit SFU** handles multi-user video and audio routing without the backend decoding video streams.
+- **Join Flow:** Rooms use a short **6-character invite code** (in-memory/Redis active room + leaderboard).
+- **Room Modes:**
+  - **Trainer Mode:** Trainer locks/sets an exercise or allows free choice, and views all apprentices' video, audio, and live scores.
+  - **Friends Mode:** Each participant chooses their own exercise and competes on the shared live leaderboard.
+- **Form-Weighted Scoring & Live Leaderboard:** Base points per rep scaled by form quality (`100%` good, `50%` minor issue, `0–25%` poor) + set-completion bonus, broadcast live over WebSocket.
+- **Audio Coordination:** Trainer audio broadcasts via LiveKit; private LangGraph AI coach audio **auto-ducks/pauses** when the trainer speaks.
+- **Persistence:** Completed sets and final room scores/ranks persist to PostgreSQL when the room or session ends.
+
+### B4. Horizontal Scale & Load Testing
+- Bounded durable background jobs (ARQ/Celery + Redis/RabbitMQ) for cross-user async tasks, Nginx load balancing, autoscaling, and load testing toward target concurrency.
+
+---
+
+## Catalog Reference — Exercise Library & Reusable Routines
 
 ### Individual Exercise Library
 | ID | Exercise |

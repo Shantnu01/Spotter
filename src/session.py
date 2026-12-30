@@ -1,27 +1,31 @@
 import secrets
 import time
+import hashlib
+from database.db import get_conn
 
 SESSION_TTL_SECONDS = 3600
-_sessions: dict[str, tuple[int, float]] = {}
+
+def _hash_token(token:str)->str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
 
 
 def create_session(user_id: int) -> str:
-    now = time.monotonic()
-    expired = [tok for tok, (_, exp) in _sessions.items() if exp <= now]
-    for tok in expired:
-        _sessions.pop(tok, None)
-
+     
     token = secrets.token_urlsafe(32)
-    _sessions[token] = (user_id, now + SESSION_TTL_SECONDS)
-    return token
+    with get_conn() as conn:
+        conn.execute("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (%s, %s, NOW() + INTERVAL '3600 seconds')", (_hash_token(token), user_id))
+        return token
 
 
 def get_session_user(token: str) -> int | None:
-    entry = _sessions.get(token)
-    if entry is None:
+   with get_conn() as conn:
+      row = conn.execute("SELECT user_id FROM sessions WHERE token_hash = %s AND expires_at > NOW()", (_hash_token(token),)).fetchone()
+      return row["user_id"] if row else None
+
+def delete_session(token:str)->None:
+    with get_conn() as conn :
+        conn.execute("""DELETE FROM sessions WHERE token_hash =%s;""",(_hash_token(token),))
         return None
-    user_id, expires_at = entry
-    if time.monotonic() >= expires_at:
-        _sessions.pop(token, None)
-        return None
-    return user_id
+       
