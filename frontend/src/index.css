@@ -118,6 +118,79 @@
   background-repeat: repeat, repeat;
 }
 
+/* Smooth normal archival cotton paper (Section 3) */
+.bg-normal-paper {
+  background-color: #f7f5ec;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cfilter id='tooth'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23tooth)' opacity='0.035'/%3E%3C/svg%3E"),
+    linear-gradient(
+      to right,
+      rgba(11, 11, 12, 0.045) 1px,
+      transparent 1px
+    );
+  background-size: 240px 240px, 25% 100%;
+  background-repeat: repeat, repeat;
+}
+
+/* Folded brown kraft paper with realistic crease lines & fiber grain (Section 4) */
+.bg-folded-kraft {
+  background-color: #d5bc96;
+  background-image:
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      transparent 31.8%,
+      rgba(68, 44, 18, 0.14) 32.8%,
+      rgba(255, 248, 232, 0.52) 33.1%,
+      rgba(68, 44, 18, 0.06) 34.4%,
+      transparent 36.5%,
+      transparent 66.2%,
+      rgba(68, 44, 18, 0.12) 67.1%,
+      rgba(255, 248, 232, 0.48) 67.4%,
+      rgba(68, 44, 18, 0.05) 68.8%,
+      transparent 71%
+    ),
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      transparent 48.6%,
+      rgba(68, 44, 18, 0.13) 49.7%,
+      rgba(255, 248, 232, 0.44) 50%,
+      rgba(68, 44, 18, 0.06) 51.4%,
+      transparent 53.5%
+    ),
+    linear-gradient(
+      132deg,
+      transparent 0%,
+      transparent 76%,
+      rgba(68, 44, 18, 0.11) 77%,
+      rgba(255, 248, 232, 0.36) 77.3%,
+      transparent 79%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cfilter id='kraft'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23kraft)' opacity='0.11'/%3E%3C/svg%3E"),
+    linear-gradient(
+      to right,
+      rgba(44, 30, 14, 0.07) 1px,
+      transparent 1px
+    );
+  background-size: 100% 100%, 100% 100%, 100% 100%, 320px 320px, 25% 100%;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
+}
+
+/* Pressed sage-stone cardstock paper (Section 5) */
+.bg-cardstock-paper {
+  background-color: #bfc4b5;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cfilter id='felt'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.42' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23felt)' opacity='0.08'/%3E%3C/svg%3E"),
+    linear-gradient(
+      to right,
+      rgba(11, 11, 12, 0.06) 1px,
+      transparent 1px
+    );
+  background-size: 280px 280px, 25% 100%;
+  background-repeat: repeat, repeat;
+}
+
 /* Warm bronze studio spotlight ambient depth */
 .bg-studio-glow {
   background-image:

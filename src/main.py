@@ -2,32 +2,87 @@
 import asyncio
 import os
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
-from database.db import init_db
-from database.user import get_user,create_user
-from .session import get_session_user,create_session
+from database.db import init_pool , close_pool,init_db
+from database.user import get_user, create_user, hash_password, verify_password
+from .session import get_session_user, create_session, delete_session
 from .exercises import get_exercises
 from .workouts import start_workout, end_workout, get_active_workout, get_workout_snapshot
 from error.ActiveWorkout import ActiveWorkoutExistsError
 from database.history import get_daily_history
-from schemas.session import SessionRequest
+from schemas.session import SessionRequest, AuthRequest
 from schemas.webrtc import WebRTCOfferRequest
 from schemas.workout import WorkoutPlanRequest
 from .webrtc import accept_offer, close_workout_peer
+from .coach.runner import pop_feedback
+import logging
+
+
+logging.basicConfig(
+   level = logging.INFO,
+   format = "%(asctime)s %(levelname)s [%(name)s] %(message)s"
+)
+logger = logging.getLogger(__name__)
+
+
+
+
 @asynccontextmanager
 async def lifespan(app:FastAPI):
+  init_pool()
   init_db()
-  print("DB is ready!")
+  logger.info("DB is ready!")
   yield
-  print("DB is closed!")
+  close_pool()
+  logger.info("DB is closed!")
 
 app = FastAPI(lifespan=lifespan)
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+  logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+  return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
 
 @app.get("/health")
 def health():
   return {"status":"200"}
+
+
+@app.post("/auth/register", status_code=201)
+def register(body: AuthRequest):
+  if get_user(body.username) is not None:
+    raise HTTPException(status_code=409, detail="Username already exists")
+  user = create_user(body.username, hash_password(body.password))
+  return {
+    "message": "User registered successfully",
+    "redirect_to": "/auth/login",
+    "user_id": user["id"],
+    "username": user["username"],
+  }
+
+
+@app.post("/auth/login")
+def login(body: AuthRequest, response: Response):
+  user = get_user(body.username)
+  if user is None or not user.get("password_hash") or not verify_password(body.password, user["password_hash"]):
+    raise HTTPException(status_code=401, detail="Invalid username or password")
+
+  tok = create_session(user["id"])
+  response.set_cookie(
+    key="session_token",
+    value=tok,
+    httponly=True,
+    secure=os.getenv("COOKIE_SECURE", "false").lower() == "true",
+    samesite="lax",
+    max_age=3600,
+  )
+  return {"user_id": user["id"], "username": user["username"]}
+
+ 
 
 
 @app.post("/sessions")
@@ -57,6 +112,14 @@ def require_session(request: Request) -> tuple[str, int]:
         raise HTTPException(status_code=401, detail="Invalid session token")
 
     return token, user_id
+
+
+@app.post("/auth/logout")
+def logout(response: Response, session: tuple[str, int] = Depends(require_session)):
+  token, _ = session
+  delete_session(token)
+  response.delete_cookie("session_token")
+  return {"message": "Logged out"}
 
 
 @app.post("/workouts", status_code=201)
@@ -151,6 +214,8 @@ async def workout_events(websocket: WebSocket, workout_id: str) -> None:
             await asyncio.sleep(0.25)
             current = get_workout_snapshot(token, workout_id)
             if current is None:
+                for msg in pop_feedback(workout_id):
+                    await websocket.send_json(msg)
                 await websocket.close(code=1000)
                 return
             if current != last_snapshot:
@@ -162,11 +227,9 @@ async def workout_events(websocket: WebSocket, workout_id: str) -> None:
                     }
                 )
                 last_snapshot = current
+            for msg in pop_feedback(workout_id):
+                await websocket.send_json(msg)
     except WebSocketDisconnect:
         return
-
-   
-   
-
-
+    
 

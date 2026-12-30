@@ -1,6 +1,8 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { PaintSplashes } from './PaintSplashes'
+import { TextHighlighter } from './TextHighlighter'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -10,8 +12,9 @@ interface AlternatingBlock {
   metric: string
   metricTitle: string
   category: string
-  leftNote: string
-  rightNote: string
+  paperColor: string
+  leftNote: ReactNode
+  rightNote: ReactNode
   reverse?: boolean
 }
 
@@ -22,8 +25,16 @@ const ALTERNATING_BLOCKS: AlternatingBlock[] = [
     metric: '98.4%',
     metricTitle: 'VERIFIED FULL-ROM REPS',
     category: 'BARBELL & SQUAT BIOMECHANICS',
-    leftNote:
-      'Real-time hip-crease and knee-tracking telemetry locks out half-reps before they ever count toward your set.',
+    paperColor: '#F3EFE2',
+    leftNote: (
+      <>
+        Real-time hip-crease and knee-tracking telemetry locks out{' '}
+        <TextHighlighter tone="terracotta">
+          half-reps before they ever count
+        </TextHighlighter>{' '}
+        toward your set.
+      </>
+    ),
     rightNote:
       'Athletes hit consistent competition-grade depth across every heavy working set without guesswork.',
     reverse: false,
@@ -34,10 +45,15 @@ const ALTERNATING_BLOCKS: AlternatingBlock[] = [
     metric: '+42%',
     metricTitle: 'BILATERAL FORCE GAIN',
     category: 'ECCENTRIC TEMPO & SYMMETRY',
+    paperColor: '#EAD5CA',
     leftNote:
       'Bilateral bar-path balance monitors left/right drive drift the moment fatigue sets in on peak loads.',
-    rightNote:
-      'Controlled 3-second lowering builds tendon resilience and explosive concentric lockout speed.',
+    rightNote: (
+      <>
+        Controlled <TextHighlighter tone="amber">3-second lowering</TextHighlighter>{' '}
+        builds tendon resilience and explosive concentric lockout speed.
+      </>
+    ),
     reverse: true,
   },
   {
@@ -46,10 +62,15 @@ const ALTERNATING_BLOCKS: AlternatingBlock[] = [
     metric: '3.2×',
     metricTitle: 'CLEAN LOCKOUT CONSISTENCY',
     category: 'CONDITIONING PRECISION',
+    paperColor: '#DCE4D3',
     leftNote:
       'Rest intervals and velocity-loss thresholds adapt automatically between high-output compound sets.',
-    rightNote:
-      'Every verified rep is archived cleanly to your studio history with zero ego lifting.',
+    rightNote: (
+      <>
+        Every verified rep is archived cleanly to your studio history with{' '}
+        <TextHighlighter tone="terracotta">zero ego lifting</TextHighlighter>.
+      </>
+    ),
     reverse: false,
   },
 ]
@@ -182,16 +203,17 @@ export function AlternatingColumnsSection() {
   return (
     <section
       ref={sectionRef}
-      className="bg-crumpled-paper border-t border-[rgba(11,11,12,0.12)] py-24 md:py-32 overflow-x-clip"
+      className="bg-folded-kraft relative border-t border-[rgba(11,11,12,0.16)] py-24 md:py-32 overflow-x-clip"
     >
-      <div className="mx-auto max-w-[1440px] px-6 md:px-12">
+      <PaintSplashes zone="telemetry" />
+      <div className="relative z-10 mx-auto max-w-[1440px] px-6 md:px-12">
         <div className="mb-16 flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="text-label-bold text-[#C45B3B]">
               04 — VERIFIED TELEMETRY
             </p>
             <h2 className="font-block mt-3 text-[clamp(2rem,4vw,3.4rem)] leading-[0.96] text-[#0B0B0C]">
-              MEASURED UNDER LOAD.
+              MEASURED <TextHighlighter tone="amber">UNDER LOAD.</TextHighlighter>
             </h2>
           </div>
           <p className="font-body-lg max-w-md text-[#0B0B0C]/75">
@@ -235,7 +257,8 @@ export function AlternatingColumnsSection() {
             return (
               <div
                 key={item.id}
-                className="alt-col-blk relative bg-transparent px-6 py-12 md:px-12 md:py-16"
+                style={{ backgroundColor: item.paperColor }}
+                className="alt-col-blk bg-normal-paper relative px-6 py-12 shadow-[0_12px_32px_rgba(44,30,14,0.10)] md:px-12 md:py-16"
               >
                 {/* 4cs-ad style extended architectural crosshair hairlines */}
                 <span

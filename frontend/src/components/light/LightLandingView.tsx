@@ -8,6 +8,12 @@ import { HeroMotionCanvas } from '../HeroMotionCanvas'
 import { MagneticButton } from '../MagneticButton'
 import { WaterLink } from '../WaterButton'
 import { AlternatingColumnsSection } from './AlternatingColumnsSection'
+import { ExperimentalDoorReveal } from './ExperimentalSectionTransition'
+import { PaintSplashes } from './PaintSplashes'
+import { TextHighlighter } from './TextHighlighter'
+
+// Experimental 4cs-ad.co.jp inspired section-change transitions (set false to disable)
+const EXPERIMENTAL_SECTION_TRANSITIONS = true
 import HorizontalFeatureReveal, {
   type FeatureRevealProperty,
 } from '../ui/horizontal-feature-reveal'
@@ -390,9 +396,10 @@ export function LightLandingView() {
         />
       </div>
 
-      {/* 3. Daylight Philosophy & Diptych */}
-      <section className="bg-crumpled-paper border-t border-[rgba(11,11,12,0.12)] py-24 md:py-32">
-        <div className="mx-auto max-w-[1440px] px-6 md:px-12">
+      {/* 3. Daylight Philosophy & Diptych (Normal Smooth Cotton Paper) */}
+      <section className="bg-normal-paper relative border-t border-[rgba(11,11,12,0.12)] py-24 md:py-32">
+        <PaintSplashes zone="studio" />
+        <div className="relative z-10 mx-auto max-w-[1440px] px-6 md:px-12">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <p className="text-label-bold text-[#C45B3B]">
@@ -404,9 +411,10 @@ export function LightLandingView() {
                 NON-NEGOTIABLE.
               </h2>
               <p className="font-body-lg mt-6 text-[#0B0B0C]/75">
-                A spotter doesn’t lift the bar for you—a spotter guards your
-                technique when fatigue arrives. Every set is logged cleanly to
-                your daily volume archive.
+                A spotter doesn’t lift the bar for you—a spotter{' '}
+                <TextHighlighter tone="amber">guards your technique</TextHighlighter>{' '}
+                when fatigue arrives. Every set is logged cleanly to your daily
+                volume archive.
               </p>
             </div>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-7">
@@ -430,11 +438,18 @@ export function LightLandingView() {
       </section>
 
       {/* 4. 4cs-ad Inspired Alternating L->R / R->L Telemetry Columns */}
-      <AlternatingColumnsSection />
+      {EXPERIMENTAL_SECTION_TRANSITIONS ? (
+        <ExperimentalDoorReveal label="04 — VERIFIED TELEMETRY">
+          <AlternatingColumnsSection />
+        </ExperimentalDoorReveal>
+      ) : (
+        <AlternatingColumnsSection />
+      )}
 
-      {/* 5. Clean Membership Grid & Light Footer */}
-      <footer className="bg-crumpled-paper border-t border-[rgba(11,11,12,0.12)] pt-24 pb-12">
-        <div className="mx-auto max-w-[1440px] px-6 md:px-12">
+      {/* 5. Clean Membership Grid (Pressed Cardstock Paper — Second-Last Section) */}
+      <section className="bg-cardstock-paper relative border-t border-[rgba(11,11,12,0.12)] pt-24 pb-20">
+        <PaintSplashes zone="footer" />
+        <div className="relative z-10 mx-auto max-w-[1440px] px-6 md:px-12">
           <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="text-label-bold text-[#C45B3B]">05 — ACCESS</p>
@@ -442,8 +457,8 @@ export function LightLandingView() {
                 BUILT FOR DISCIPLINE.
               </h2>
             </div>
-            <p className="font-body-lg max-w-md text-[#0B0B0C]/70">
-              Start immediately in the AI Studio—zero friction, pure movement
+            <p className="font-body-lg max-w-md text-[#0B0B0C]/75">
+              Start immediately in the AI Studio—<TextHighlighter tone="amber">zero friction</TextHighlighter>, pure movement
               precision.
             </p>
           </div>
@@ -530,8 +545,13 @@ export function LightLandingView() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
 
-          <div className="light-footer-wrap mt-24 overflow-hidden border-t border-[rgba(11,11,12,0.14)] pt-12">
+      {/* 6. Light Footer */}
+      <footer className="bg-crumpled-paper relative border-t border-[rgba(11,11,12,0.14)] py-12">
+        <div className="relative z-10 mx-auto max-w-[1440px] px-6 md:px-12">
+          <div className="light-footer-wrap overflow-hidden">
             <div className="light-footer-rise flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
               <p className="font-block inline-block origin-bottom-left pl-0.5 text-[clamp(2.2rem,8.5vw,7.5rem)] leading-[0.82] text-[#0B0B0C] sm:scale-x-[1.45] sm:scale-y-[0.78]">
                 SPOTTER
