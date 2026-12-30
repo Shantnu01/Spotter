@@ -12,7 +12,10 @@ model=ChatGroq(
 )
 from langchain_core.output_parsers import StrOutputParser
 from io import BytesIO
+import logging
 from gtts import gTTS
+
+logger = logging.getLogger(__name__)
 
 def generate_feedback(state: CoachState) -> dict[str, str]:
     if state.get("event_type") in MILESTONE_EVENTS:
@@ -24,7 +27,8 @@ def generate_feedback(state: CoachState) -> dict[str, str]:
                 "exercise": state.get("exercise"),
             })
             return {"feedback_text": res}
-        except Exception:
+        except Exception as exc:
+            logger.warning("Groq milestone feedback failed, using fallback: %s", exc)
             return {"feedback_text": fallback}
 
     issue = state.get("issue") or f"Milestone: {state['event_type']}"
@@ -35,7 +39,8 @@ def generate_feedback(state: CoachState) -> dict[str, str]:
             "exercise": state.get("exercise"),
         })
         return {"feedback_text": res}
-    except Exception:
+    except Exception as exc:
+        logger.warning("Groq feedback failed, using fallback: %s", exc)
         return {"feedback_text": issue}
 
 
@@ -45,7 +50,8 @@ def synthesize_audio(state: CoachState) -> dict[str, bytes]:
         tts = gTTS(text=state["feedback_text"], lang="en")
         tts.write_to_fp(buff)
         return {"audio_bytes": buff.getvalue()}
-    except Exception:
+    except Exception as exc:
+        logger.warning("gTTS synthesis failed: %s", exc)
         return {"audio_bytes": b""}
 
 builder = StateGraph(CoachState)

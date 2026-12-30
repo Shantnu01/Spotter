@@ -5,6 +5,12 @@ __pycache__/
 *.pyo
 *.pyd
 .pytest_cache/
+.coverage
+htmlcov/
+frontend/node_modules/
+frontend/dist/
+.vscode/
+.idea/
 data.db
 data.db-shm
 data.db-wal
@@ -12,6 +18,12 @@ data.db-wal
 .env.*
 !.env.example
 *.log
+*.md
+*.png
 .DS_Store
 Thumbs.db
+*.exe
+nginx/*
+!nginx/conf/
+!nginx/conf/nginx.conf
 test_local_pipeline.py

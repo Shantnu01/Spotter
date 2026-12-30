@@ -199,3 +199,14 @@
   - `schemas/session.py`: Added `AuthRequest` (`username` + `password` `min_length=8`).
   - `src/main.py`: Added `/auth/register`, `/auth/login`, and `/auth/logout` (placed after `require_session`), and removed an empty leftover stub.
 - **Why:** Prevents username impersonation and keeps user logins persistent across server restarts and horizontal scaling.
+
+
+---
+
+## Polish #4 — Central Logging & Global Error Handling
+- **What we did:** Configured central `logging`, replaced `print()` calls with `logger.info()`, logged Groq/`gTTS` fallback warnings, and added a global FastAPI exception handler returning safe `500` JSON responses.
+- **What we changed:**
+  - `src/main.py`: Updated `logging.basicConfig` format, replaced `print()` in `lifespan` with `logger.info()`, and added `@app.exception_handler(Exception)`.
+  - `src/workout_events.py`: Removed redundant `print(event)`.
+  - `src/coach/graph.py`: Added `logger.warning(...)` in `generate_feedback` and `synthesize_audio` fallback blocks.
+- **Why:** Makes failures visible in server logs without leaking stack traces or sensitive data to clients.

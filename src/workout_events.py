@@ -13,4 +13,3 @@ def emit_event(event: dict) -> None:
     exercise=event["exercise"],
     metrics=event.get("progress", {}),
 )
-    print(event)
