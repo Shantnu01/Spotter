@@ -1,13 +1,31 @@
 export type ExerciseName =
   | 'Squats'
+  | 'Reverse lunges'
+  | 'Romanian deadlifts'
+  | 'Glute bridges'
+  | 'Calf raises'
   | 'Push-ups'
-  | 'Biceps Curls (Dumbbell)'
+  | 'Dumbbell rows'
   | 'Shoulder Press'
+  | 'Biceps Curls (Dumbbell)'
+  | 'Tricep extensions'
   | 'Lunges'
   | 'Pull-ups'
   | 'Vertical Jumps'
 
 export interface SessionRequest {
+  username: string
+}
+
+export interface AuthRequest {
+  username: string
+  password: string
+}
+
+export interface RegisterResponse {
+  message: string
+  redirect_to: string
+  user_id: number
   username: string
 }
 
@@ -59,6 +77,15 @@ export interface WorkoutProgressEvent {
   progress: WorkoutProgress
   form: WorkoutFormState
 }
+
+export interface CoachFeedbackEvent {
+  type: 'coach_feedback'
+  event_type: string
+  text: string
+  audio_base64: string | null
+}
+
+export type WorkoutSocketEvent = WorkoutProgressEvent | CoachFeedbackEvent
 
 export interface WebRTCOfferRequest {
   sdp: string

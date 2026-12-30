@@ -6,27 +6,40 @@ import { useTheme } from '../context/ThemeContext'
 import { apiClient } from '../services/apiClient'
 import { WaterFillLayer, WaterLink } from './WaterButton'
 
+const NAV_TABS = [
+  { label: 'HOME', to: '/', soon: false },
+  { label: 'STUDIO', to: '/studio', soon: false },
+  { label: 'EXERCISES', to: '/exercises', soon: false },
+  { label: 'HISTORY', to: '/history', soon: false },
+  { label: 'ROOMS', to: '/rooms', soon: true },
+  { label: 'RANKING', to: '/leaderboard', soon: true },
+  { label: 'PROGRAMS', to: '/programs', soon: true },
+]
+
 const MENU_ITEMS = [
   {
     index: '01',
     label: 'EDITORIAL',
-    subtitle: 'Club Philosophy & Standards',
+    subtitle: 'Club Philosophy & Sportsmanship Standards',
     to: '/',
     image: '/media/hero-gym.jpg',
+    soon: false,
   },
   {
     index: '02',
-    label: 'MOVEMENTS',
-    subtitle: 'Seven Calibrated Strength Lifts',
-    to: '/#movements',
-    image: '/media/squat.jpg',
+    label: 'AI STUDIO',
+    subtitle: 'Live Form Telemetry & Voice Coach',
+    to: '/studio',
+    image: '/media/spotter-session.jpg',
+    soon: false,
   },
   {
     index: '03',
-    label: 'AI STUDIO',
-    subtitle: 'Live Form Telemetry Console',
-    to: '/studio',
-    image: '/media/spotter-session.jpg',
+    label: 'EXERCISES',
+    subtitle: 'All 13 Calibrated Backend Detectors',
+    to: '/exercises',
+    image: '/media/squat.jpg',
+    soon: false,
   },
   {
     index: '04',
@@ -34,6 +47,39 @@ const MENU_ITEMS = [
     subtitle: 'Daily Volume & Set History',
     to: '/history',
     image: '/media/studio-interior.jpg',
+    soon: false,
+  },
+  {
+    index: '05',
+    label: 'ROOMS',
+    subtitle: 'Live Squad Training Rooms — Coming Soon',
+    to: '/rooms',
+    image: '/media/pushup.jpg',
+    soon: true,
+  },
+  {
+    index: '06',
+    label: 'LEADERBOARD',
+    subtitle: 'Verified Club Rankings — Coming Soon',
+    to: '/leaderboard',
+    image: '/media/jump.jpg',
+    soon: true,
+  },
+  {
+    index: '07',
+    label: 'PROGRAMS',
+    subtitle: 'Structured Multi-Week Splits — Coming Soon',
+    to: '/programs',
+    image: '/media/pullup.jpg',
+    soon: true,
+  },
+  {
+    index: '08',
+    label: 'SIGN IN',
+    subtitle: 'Athlete Account & Guest Pass',
+    to: '/auth',
+    image: '/media/press.jpg',
+    soon: false,
   },
 ]
 
@@ -143,8 +189,62 @@ export function Navbar() {
             />
           </Link>
 
-          {/* Right Controls: Studio CTA + Menu Trigger (Dark mode toggle parked while code remains intact) */}
-          <div className="flex shrink-0 items-center gap-2.5 sm:gap-3.5">
+          {/* Center: Sportsmanship Feature Tabs (Desktop) */}
+          <nav
+            aria-label="Primary navigation"
+            className={`hidden items-center gap-1 rounded-full border p-1 xl:flex ${
+              isLight
+                ? 'border-[rgba(11,11,12,0.14)] bg-[#F6F8EB]/85 backdrop-blur-md'
+                : 'border-[rgba(244,241,234,0.14)] bg-[#141416]/85 backdrop-blur-md'
+            }`}
+          >
+            {NAV_TABS.map((tab) => {
+              const isActive = pathname === tab.to
+              return (
+                <Link
+                  key={tab.to}
+                  to={tab.to}
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 font-mono-tabular text-[11px] font-bold uppercase tracking-[0.14em] transition-colors ${
+                    isActive
+                      ? isLight
+                        ? 'bg-[#0B0B0C] text-[#EEF1DA]'
+                        : 'bg-[#F4F1EA] text-[#0B0B0C]'
+                      : isLight
+                        ? 'text-[#0B0B0C]/75 hover:bg-[#EEF1DA] hover:text-[#0B0B0C]'
+                        : 'text-[#F4F1EA]/75 hover:bg-[#232326] hover:text-[#F4F1EA]'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  {tab.soon && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[8px] font-extrabold leading-none tracking-[0.1em] ${
+                        isActive
+                          ? 'bg-[#C45B3B] text-white'
+                          : isLight
+                            ? 'bg-[#C45B3B]/15 text-[#C45B3B]'
+                            : 'bg-[#C8B69E]/20 text-[#C8B69E]'
+                      }`}
+                    >
+                      SOON
+                    </span>
+                  )}
+                </Link>
+              )
+            })}
+          </nav>
+
+          {/* Right Controls: Auth + Studio CTA + Menu Trigger (Dark mode toggle parked while code remains intact) */}
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+            <Link
+              to="/auth"
+              className={`hidden whitespace-nowrap rounded-full border px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.16em] transition-colors sm:inline-flex ${
+                isLight
+                  ? 'border-[rgba(11,11,12,0.2)] bg-[#F6F8EB]/90 text-[#0B0B0C] hover:border-[#C45B3B]'
+                  : 'border-[rgba(244,241,234,0.24)] bg-[#141416]/90 text-[#F4F1EA] hover:border-[#C8B69E]'
+              }`}
+            >
+              {session ? `@${session.username}` : 'SIGN IN'}
+            </Link>
 
             <WaterLink
               to="/studio"
@@ -222,19 +322,26 @@ export function Navbar() {
                       {item.index}
                     </span>
                     <div className="pr-3">
-                      <span
-                        className={`font-block block whitespace-nowrap text-[clamp(1.45rem,6.2vw,3.1rem)] leading-none transition-transform duration-300 group-hover:translate-x-2 ${
-                          isActive
-                            ? isLight
-                              ? 'text-[#C45B3B]'
-                              : 'text-[#C8B69E]'
-                            : ''
-                        }`}
-                      >
-                        {item.label}
+                      <span className="inline-flex flex-wrap items-center gap-3">
+                        <span
+                          className={`font-block block whitespace-nowrap text-[clamp(1.3rem,5vw,2.6rem)] leading-none transition-transform duration-300 group-hover:translate-x-2 ${
+                            isActive
+                              ? isLight
+                                ? 'text-[#C45B3B]'
+                                : 'text-[#C8B69E]'
+                              : ''
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                        {item.soon && (
+                          <span className="rounded-full border border-[#C45B3B]/45 bg-[#C45B3B]/15 px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold uppercase tracking-[0.16em] text-[#C45B3B]">
+                            SOON
+                          </span>
+                        )}
                       </span>
                       <span
-                        className={`mt-2 block text-sm font-medium ${
+                        className={`mt-1.5 block text-sm font-medium ${
                           isLight ? 'text-[#0B0B0C]/65' : 'text-[#9E998E]'
                         }`}
                       >
