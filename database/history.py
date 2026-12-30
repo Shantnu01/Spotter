@@ -1,7 +1,5 @@
-import sqlite3
-from pathlib import Path
+from .db import get_conn
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data.db"
 
 
 def record_completed_sets(
@@ -11,51 +9,36 @@ def record_completed_sets(
     sets: int,
     elapsed_seconds: float,
 ) -> None:
-    connection = sqlite3.connect(DB_PATH, timeout=5.0)
-    try:
-        connection.execute(
+        with get_conn() as conn:   
+         conn.execute(
             """
             INSERT INTO exercises (user_id, exercise_name, reps, sets, time)
-            VALUES (?, ?, ?, ?, ?)
+            VALUES (%s,%s,%s,%s,%s) 
             """,
-            (user_id, exercise_name, reps, sets, elapsed_seconds),
+            (user_id, exercise_name, reps, sets, elapsed_seconds)
         )
-        connection.commit()
-    finally:
-        connection.close()
+         
+       
+
 
 
 def get_daily_history(user_id: int) -> list[dict]:
-    connection = sqlite3.connect(DB_PATH, timeout=5.0)
-    connection.row_factory = sqlite3.Row
-    try:
-        rows = connection.execute(
+    with get_conn() as conn:
+        rows = conn.execute(
             """
             SELECT
                 exercise_name AS exercise,
-                DATE(created_at) AS date,
+                (created_at AT TIME ZONE 'UTC')::date::text AS date,
                 SUM(reps) AS reps,
                 SUM(sets) AS sets,
                 SUM(time) AS time_seconds
             FROM exercises
-            WHERE user_id = ?
-            GROUP BY exercise_name, DATE(created_at)
-            ORDER BY date DESC, exercise_name ASC
-            """,
+            WHERE user_id = %s
+            GROUP BY exercise_name,(created_at AT TIME ZONE 'UTC')::date ORDER BY date DESC, exercise_name ASC""",
             (user_id,),
         ).fetchall()
-        return [
-            {
-                "exercise": row["exercise"],
-                "date": row["date"],
-                "reps": row["reps"],
-                "sets": row["sets"],
-                "time_seconds": row["time_seconds"],
-            }
-            for row in rows
-        ]
-    finally:
-        connection.close()
+        return rows
+  
 
 
 

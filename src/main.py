@@ -3,23 +3,26 @@ import asyncio
 import os
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from contextlib import asynccontextmanager
-from database.db import init_db
-from database.user import get_user,create_user
-from .session import get_session_user,create_session
+from database.db import init_pool , close_pool,init_db
+from database.user import get_user, create_user, hash_password, verify_password
+from .session import get_session_user, create_session, delete_session
 from .exercises import get_exercises
 from .workouts import start_workout, end_workout, get_active_workout, get_workout_snapshot
 from error.ActiveWorkout import ActiveWorkoutExistsError
 from database.history import get_daily_history
-from schemas.session import SessionRequest
+from schemas.session import SessionRequest, AuthRequest
 from schemas.webrtc import WebRTCOfferRequest
 from schemas.workout import WorkoutPlanRequest
 from .webrtc import accept_offer, close_workout_peer
 from .coach.runner import pop_feedback
+
 @asynccontextmanager
 async def lifespan(app:FastAPI):
+  init_pool()
   init_db()
   print("DB is ready!")
   yield
+  close_pool()
   print("DB is closed!")
 
 app = FastAPI(lifespan=lifespan)
@@ -29,6 +32,39 @@ app = FastAPI(lifespan=lifespan)
 @app.get("/health")
 def health():
   return {"status":"200"}
+
+
+@app.post("/auth/register", status_code=201)
+def register(body: AuthRequest):
+  if get_user(body.username) is not None:
+    raise HTTPException(status_code=409, detail="Username already exists")
+  user = create_user(body.username, hash_password(body.password))
+  return {
+    "message": "User registered successfully",
+    "redirect_to": "/auth/login",
+    "user_id": user["id"],
+    "username": user["username"],
+  }
+
+
+@app.post("/auth/login")
+def login(body: AuthRequest, response: Response):
+  user = get_user(body.username)
+  if user is None or not user.get("password_hash") or not verify_password(body.password, user["password_hash"]):
+    raise HTTPException(status_code=401, detail="Invalid username or password")
+
+  tok = create_session(user["id"])
+  response.set_cookie(
+    key="session_token",
+    value=tok,
+    httponly=True,
+    secure=os.getenv("COOKIE_SECURE", "false").lower() == "true",
+    samesite="lax",
+    max_age=3600,
+  )
+  return {"user_id": user["id"], "username": user["username"]}
+
+ 
 
 
 @app.post("/sessions")
@@ -58,6 +94,14 @@ def require_session(request: Request) -> tuple[str, int]:
         raise HTTPException(status_code=401, detail="Invalid session token")
 
     return token, user_id
+
+
+@app.post("/auth/logout")
+def logout(response: Response, session: tuple[str, int] = Depends(require_session)):
+  token, _ = session
+  delete_session(token)
+  response.delete_cookie("session_token")
+  return {"message": "Logged out"}
 
 
 @app.post("/workouts", status_code=201)
@@ -169,9 +213,5 @@ async def workout_events(websocket: WebSocket, workout_id: str) -> None:
                 await websocket.send_json(msg)
     except WebSocketDisconnect:
         return
-
-   
-   
-
-
+    
 

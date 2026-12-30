@@ -166,3 +166,36 @@
   - `src/coach/nodes.py`: Added `FORM_RULES` table and `back_angle < 120` check for Squats inside `find_form_issue`.
   - `tests/test_coach.py`: Added parametrized `test_find_form_issue_other_exercises` covering all new rules and good-form cases.
 - **Why:** Enables live AI coaching cues across all supported exercises, not just Push-ups.
+
+
+---
+
+## Polish #2 — Supabase PostgreSQL + Connection Pooling
+- **What we did:** Replaced SQLite (`data.db`) with Supabase PostgreSQL using `psycopg` and `psycopg_pool` (`min_size=1, max_size=5`), wired pool lifecycle into FastAPI `lifespan`, and verified live read/write queries.
+- **What we changed:**
+  - `database/db.py`: Added `ConnectionPool` (`dict_row`, `connect_timeout=5`, `max_lifetime=1800`, `check_connection`), `init_pool()`, `close_pool()`, `get_conn()`, and Postgres `init_db()` schema.
+  - `database/user.py` & `database/history.py`: Migrated queries from `sqlite3` to `get_conn()` with `%s` placeholders, `RETURNING`, and UTC date casting.
+  - `src/main.py`: Wired `init_pool()` and `close_pool()` in `lifespan`.
+- **Why:** Eliminates local SQLite file locks, bounds DB connections for Supabase, and prepares the database layer for Auth and Stages 1–9.
+
+
+---
+
+## Polish Plan Created (`polish_plan.md`)
+- **What we did:** Created `polish_plan.md` with the 5-stage Backend Polish checklist (Other Exercises, Supabase Postgres, Real Auth, Error Handling & Logging, and Multi-Layer Security Hardening).
+- **What we changed:**
+  - `polish_plan.md`: Added full checklist covering Polish #1–#5 and deferred pre-launch items.
+- **Why:** Gives a clear, trackable roadmap to finish database, auth, logging, and security hardening before starting Stage 1.
+
+
+---
+
+## Polish #3 — Real Auth (`scrypt` + DB-Backed Sessions)
+- **What we did:** Implemented password hashing (`hashlib.scrypt` + `hmac.compare_digest`), DB-backed `sessions` (SHA-256 token hashes), and `POST /auth/register`, `POST /auth/login`, `POST /auth/logout` endpoints, then verified the full auth flow against live Supabase.
+- **What we changed:**
+  - `database/db.py`: Added `password_hash` column on `users` and `sessions` table + expiry index.
+  - `database/user.py`: Fixed `SELECT` comma in `get_user`, added `hash_password`/`verify_password` with `None`/format guard.
+  - `src/session.py`: Fixed `database.db` import, SQL syntax in `create_session`, and `.fetchone()` + `None` guard in `get_session_user`.
+  - `schemas/session.py`: Added `AuthRequest` (`username` + `password` `min_length=8`).
+  - `src/main.py`: Added `/auth/register`, `/auth/login`, and `/auth/logout` (placed after `require_session`), and removed an empty leftover stub.
+- **Why:** Prevents username impersonation and keeps user logins persistent across server restarts and horizontal scaling.
