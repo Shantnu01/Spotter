@@ -2,6 +2,7 @@
 import asyncio
 import os
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 from database.db import init_pool , close_pool,init_db
 from database.user import get_user, create_user, hash_password, verify_password
@@ -15,17 +16,34 @@ from schemas.webrtc import WebRTCOfferRequest
 from schemas.workout import WorkoutPlanRequest
 from .webrtc import accept_offer, close_workout_peer
 from .coach.runner import pop_feedback
+import logging
+
+
+logging.basicConfig(
+   level = logging.INFO,
+   format = "%(asctime)s %(levelname)s [%(name)s] %(message)s"
+)
+logger = logging.getLogger(__name__)
+
+
+
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
   init_pool()
   init_db()
-  print("DB is ready!")
+  logger.info("DB is ready!")
   yield
   close_pool()
-  print("DB is closed!")
+  logger.info("DB is closed!")
 
 app = FastAPI(lifespan=lifespan)
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+  logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+  return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
 
