@@ -1,12 +1,16 @@
 import type {
+  AuthRequest,
+  CoachFeedbackEvent,
   DailyHistoryEntry,
   EndWorkoutResponse,
   ExercisesResponse,
+  RegisterResponse,
   SessionResponse,
   WebRTCAnswerResponse,
   WebRTCOfferRequest,
   WorkoutPlanRequest,
   WorkoutProgressEvent,
+  WorkoutSocketEvent,
   WorkoutSession,
 } from '../types/api'
 import { mockEngine } from './mockEngine'
@@ -44,6 +48,35 @@ export const apiClient = {
     return requestJson<SessionResponse>('/sessions', {
       method: 'POST',
       body: JSON.stringify({ username }),
+    })
+  },
+
+  async register(body: AuthRequest): Promise<RegisterResponse> {
+    if (this.isMockMode) {
+      return mockEngine.register(body)
+    }
+    return requestJson<RegisterResponse>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    })
+  },
+
+  async login(body: AuthRequest): Promise<SessionResponse> {
+    if (this.isMockMode) {
+      return mockEngine.login(body)
+    }
+    return requestJson<SessionResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    })
+  },
+
+  async logout(): Promise<{ message: string }> {
+    if (this.isMockMode) {
+      return mockEngine.logout()
+    }
+    return requestJson<{ message: string }>('/auth/logout', {
+      method: 'POST',
     })
   },
 
@@ -97,6 +130,7 @@ export const apiClient = {
     workoutId: string,
     onEvent: (event: WorkoutProgressEvent) => void,
     onClose?: () => void,
+    onCoachFeedback?: (event: CoachFeedbackEvent) => void,
   ): () => void {
     if (this.isMockMode) {
       return mockEngine.subscribeWorkoutEvents(workoutId, onEvent)
@@ -105,9 +139,11 @@ export const apiClient = {
     const socket = new WebSocket(`${wsUrl}/workouts/${workoutId}/events`)
     socket.onmessage = (msg) => {
       try {
-        const parsed = JSON.parse(msg.data) as WorkoutProgressEvent
+        const parsed = JSON.parse(msg.data) as WorkoutSocketEvent
         if (parsed.type === 'workout_progress') {
           onEvent(parsed)
+        } else if (parsed.type === 'coach_feedback') {
+          onCoachFeedback?.(parsed)
         }
       } catch {
         // Ignore malformed messages

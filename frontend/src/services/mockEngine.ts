@@ -1,8 +1,10 @@
 import type {
+  AuthRequest,
   DailyHistoryEntry,
   EndWorkoutResponse,
   ExerciseName,
   ExercisesResponse,
+  RegisterResponse,
   SessionResponse,
   WebRTCAnswerResponse,
   WebRTCOfferRequest,
@@ -16,9 +18,15 @@ const STORAGE_HISTORY_KEY = 'spotter_mock_history'
 
 const EXERCISES: ExerciseName[] = [
   'Squats',
+  'Reverse lunges',
+  'Romanian deadlifts',
+  'Glute bridges',
+  'Calf raises',
   'Push-ups',
-  'Biceps Curls (Dumbbell)',
+  'Dumbbell rows',
   'Shoulder Press',
+  'Biceps Curls (Dumbbell)',
+  'Tricep extensions',
   'Lunges',
   'Pull-ups',
   'Vertical Jumps',
@@ -71,9 +79,15 @@ const SEED_HISTORY: DailyHistoryEntry[] = [
 
 const FORM_CUES: Record<ExerciseName, string[]> = {
   Squats: ['Depth verified', 'Drive knees out', 'Chest proud through ascent'],
+  'Reverse lunges': ['Controlled step back', 'Torso tall', 'Drive through front heel'],
+  'Romanian deadlifts': ['Hips back', 'Bar close to shins', 'Neutral spine'],
+  'Glute bridges': ['Full hip extension', 'Brace core at peak', 'Soft descent'],
+  'Calf raises': ['Pause at peak', 'Full stretch at bottom', 'Slow eccentric'],
   'Push-ups': ['Plank line locked', 'Elbows tracking 45°', 'Full lockout'],
-  'Biceps Curls (Dumbbell)': ['Elbows pinned', 'Controlled eccentric', 'Peak contraction'],
+  'Dumbbell rows': ['Pull elbow to hip', 'Keep hips square', 'Squeeze lats'],
   'Shoulder Press': ['Ribcage stacked', 'Vertical bar path', 'Full overhead lockout'],
+  'Biceps Curls (Dumbbell)': ['Elbows pinned', 'Controlled eccentric', 'Peak contraction'],
+  'Tricep extensions': ['Upper arms locked', 'Full elbow extension', 'No torso swing'],
   Lunges: ['90/90 split clean', 'Pelvis level', 'Drive through front heel'],
   'Pull-ups': ['Scapula engaged', 'Chin clears bar', 'Full dead-hang reset'],
   'Vertical Jumps': ['Explosive triple extension', 'Soft knee absorption'],
@@ -130,6 +144,37 @@ export const mockEngine = {
       // Ignore storage errors
     }
     return session
+  },
+
+  async register(body: AuthRequest): Promise<RegisterResponse> {
+    const clean = body.username.trim()
+    if (!clean) throw new Error('Username is required')
+    if (body.password.length < 8) {
+      throw new Error('Password must be at least 8 characters')
+    }
+    const session = await this.openSession(clean)
+    return {
+      message: 'User registered successfully',
+      redirect_to: '/auth/login',
+      user_id: session.user_id,
+      username: session.username,
+    }
+  },
+
+  async login(body: AuthRequest): Promise<SessionResponse> {
+    if (body.password.length < 8) {
+      throw new Error('Invalid username or password')
+    }
+    return this.openSession(body.username)
+  },
+
+  async logout(): Promise<{ message: string }> {
+    try {
+      localStorage.removeItem(STORAGE_SESSION_KEY)
+    } catch {
+      // Ignore storage errors
+    }
+    return { message: 'Logged out' }
   },
 
   async getExercises(): Promise<ExercisesResponse> {
