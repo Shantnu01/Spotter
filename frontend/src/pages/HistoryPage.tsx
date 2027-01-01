@@ -2,16 +2,34 @@ import { ArrowUpRight, Clock, Layers, Repeat } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTheme } from '../context/ThemeContext'
-import { apiClient } from '../services/apiClient'
+import { ApiError, apiClient } from '../services/apiClient'
 import type { DailyHistoryEntry } from '../types/api'
 
 export function HistoryPage() {
   const { isLight } = useTheme()
   const [entries, setEntries] = useState<DailyHistoryEntry[]>([])
   const [filter, setFilter] = useState<string>('All')
+  const [loading, setLoading] = useState(true)
+  const [unauthorized, setUnauthorized] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    apiClient.getWorkoutHistory().then(setEntries)
+    setLoading(true)
+    setError(null)
+    setUnauthorized(false)
+    apiClient
+      .getWorkoutHistory()
+      .then((rows) => setEntries(rows))
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 401) {
+          setUnauthorized(true)
+        } else {
+          setError(
+            err instanceof Error ? err.message : 'Unable to load workout history.',
+          )
+        }
+      })
+      .finally(() => setLoading(false))
   }, [])
 
   const exerciseFilters = useMemo(() => {
@@ -195,6 +213,53 @@ export function HistoryPage() {
               : 'border-[rgba(244,241,234,0.12)] bg-[#141416]'
           }`}
         >
+          {loading ? (
+            <p className="p-10 text-center font-mono-tabular text-xs font-bold uppercase tracking-[0.2em] opacity-60">
+              Loading training log...
+            </p>
+          ) : unauthorized ? (
+            <div className="flex flex-col items-center gap-4 p-12 text-center">
+              <p className="font-mono-tabular text-xs font-bold uppercase tracking-[0.2em] text-[#C45B3B]">
+                SIGN IN REQUIRED · 401
+              </p>
+              <p className="max-w-md text-base opacity-80">
+                Sign in or grab a Guest Pass to load your personal verified workout
+                history from the backend.
+              </p>
+              <Link
+                to="/auth"
+                className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs font-extrabold uppercase tracking-[0.2em] ${
+                  isLight
+                    ? 'bg-[#0B0B0C] text-[#EEF1DA] hover:bg-[#C45B3B]'
+                    : 'bg-[#F4F1EA] text-[#0B0B0C] hover:bg-[#C8B69E]'
+                }`}
+              >
+                <span>Go to Sign In</span>
+                <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+              </Link>
+            </div>
+          ) : error ? (
+            <p className="p-10 text-center text-sm font-semibold text-[#C45B3B]">
+              {error}
+            </p>
+          ) : filtered.length === 0 ? (
+            <div className="flex flex-col items-center gap-4 p-12 text-center">
+              <p className="font-mono-tabular text-xs font-bold uppercase tracking-[0.2em] opacity-60">
+                NO WORKOUTS LOGGED YET
+              </p>
+              <Link
+                to="/studio"
+                className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs font-extrabold uppercase tracking-[0.2em] ${
+                  isLight
+                    ? 'bg-[#0B0B0C] text-[#EEF1DA] hover:bg-[#C45B3B]'
+                    : 'bg-[#F4F1EA] text-[#0B0B0C] hover:bg-[#C8B69E]'
+                }`}
+              >
+                <span>Start First Session</span>
+                <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+              </Link>
+            </div>
+          ) : (
           <table className="w-full text-left">
             <thead>
               <tr
@@ -271,6 +336,7 @@ export function HistoryPage() {
               ))}
             </tbody>
           </table>
+          )}
         </div>
       </div>
     </main>

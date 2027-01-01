@@ -1,6 +1,6 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowDownRight, ArrowUpRight, Check, Play } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Play } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MOVEMENTS } from '../../data/movements'
@@ -24,54 +24,26 @@ const USE_EXPERIMENTAL_VIDEO_HERO = true
 
 gsap.registerPlugin(ScrollTrigger)
 
-const LIGHT_TIERS = [
+const APP_FEATURES = [
   {
     code: '01',
-    name: 'OPEN STUDIO',
-    price: '$0',
-    cadence: 'SANDBOX',
-    description:
-      'Immediate browser access to all 7 strength detectors, rep counting, and local session logs.',
-    features: [
-      'All 7 foundational strength lifts',
-      'Live form & depth telemetry',
-      'Daily per-exercise volume log',
-    ],
-    cta: 'ENTER STUDIO',
-    to: '/studio',
-    featured: false,
+    title: 'LIVE WEBRTC POSE TRACKING',
+    detail: 'Streams webcam frames to MediaPipe on the backend for real-time skeleton overlay and full-ROM rep verification.',
   },
   {
     code: '02',
-    name: 'ATELIER MEMBER',
-    price: '$48',
-    cadence: 'MONTHLY',
-    description:
-      'Persistent training archive, bilateral symmetry diagnostics, and structured set programming.',
-    features: [
-      'Persistent cloud workout history',
-      'Joint-angle & tempo symmetry',
-      'Custom set & rep targets',
-    ],
-    cta: 'START SESSION',
-    to: '/studio',
-    featured: true,
+    title: '13 CALIBRATED DETECTORS',
+    detail: 'Squats, reverse lunges, RDLs, glute bridges, calf raises, push-ups, rows, presses, curls, extensions, pull-ups, and jumps.',
   },
   {
     code: '03',
-    name: 'PRIVATE CLUB',
-    price: '$140',
-    cadence: 'MONTHLY',
-    description:
-      'Dedicated coach review, custom depth thresholds, and full architectural floor access.',
-    features: [
-      '1-on-1 form & bar-path audits',
-      'Custom depth threshold tuning',
-      'Full raw telemetry export',
-    ],
-    cta: 'TRAINING LOG',
-    to: '/history',
-    featured: false,
+    title: 'REAL-TIME VOICE COACH',
+    detail: 'Groq + LangGraph + gTTS audio cues stream directly over WebSocket to fix form mid-set without looking away.',
+  },
+  {
+    code: '04',
+    title: 'PROFILE & RECOMMENDATIONS',
+    detail: 'Set your goals, equipment, and injuries once to unlock filtered eligible exercises and daily recommendations.',
   },
 ]
 
@@ -397,7 +369,10 @@ export function LightLandingView() {
       </div>
 
       {/* 3. Daylight Philosophy & Diptych (Normal Smooth Cotton Paper) */}
-      <section className="bg-normal-paper relative border-t border-[rgba(11,11,12,0.12)] py-24 md:py-32">
+      <section
+        id="how-it-works"
+        className="bg-normal-paper relative border-t border-[rgba(11,11,12,0.12)] py-24 md:py-32"
+      >
         <PaintSplashes zone="studio" />
         <div className="relative z-10 mx-auto max-w-[1440px] px-6 md:px-12">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
@@ -446,104 +421,123 @@ export function LightLandingView() {
         <AlternatingColumnsSection />
       )}
 
-      {/* 5. Clean Membership Grid (Pressed Cardstock Paper — Second-Last Section) */}
-      <section className="bg-cardstock-paper relative border-t border-[rgba(11,11,12,0.12)] pt-24 pb-20">
+      {/* 5. Live App Showcase & Platform Features */}
+      <section
+        id="features"
+        className="bg-cardstock-paper relative border-t border-[rgba(11,11,12,0.12)] pt-24 pb-20"
+      >
         <PaintSplashes zone="footer" />
         <div className="relative z-10 mx-auto max-w-[1440px] px-6 md:px-12">
           <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="text-label-bold text-[#C45B3B]">05 — ACCESS</p>
+              <p className="text-label-bold text-[#C45B3B]">
+                05 — INSIDE SPOTTER
+              </p>
               <h2 className="font-block mt-3 text-[clamp(2.2rem,4.4vw,3.8rem)] leading-[0.94] text-[#0B0B0C]">
-                BUILT FOR DISCIPLINE.
+                BUILT FOR REAL REPS.
               </h2>
             </div>
             <p className="font-body-lg max-w-md text-[#0B0B0C]/75">
-              Start immediately in the AI Studio—<TextHighlighter tone="amber">zero friction</TextHighlighter>, pure movement
-              precision.
+              A live preview of the AI Studio—<TextHighlighter tone="amber">zero guesswork</TextHighlighter>, real-time camera verification on every set.
             </p>
           </div>
 
-          <div className="light-tiers-grid grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {LIGHT_TIERS.map((tier) => (
-              <div
-                key={tier.code}
-                className={`light-tier-card flex flex-col justify-between rounded-3xl border p-8 md:p-10 ${
-                  tier.featured
-                    ? 'border-[#0B0B0C] bg-[#0B0B0C] text-[#EEF1DA]'
-                    : 'border-[rgba(11,11,12,0.14)] bg-crumpled-paper text-[#0B0B0C]'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`font-mono-tabular text-sm font-bold ${
-                        tier.featured ? 'text-[#C8B69E]' : 'text-[#C45B3B]'
-                      }`}
-                    >
-                      TIER {tier.code}
-                    </span>
-                    {tier.featured && (
-                      <span className="rounded-full bg-[#C45B3B] px-3.5 py-1 text-xs font-bold uppercase tracking-[0.14em] text-white">
-                        POPULAR
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="font-block mt-6 text-3xl">{tier.name}</h3>
-
-                  <div className="mt-4 flex items-baseline gap-2">
-                    <span className="font-mono-tabular text-4xl font-bold">
-                      {tier.price}
-                    </span>
-                    <span
-                      className={`text-xs font-bold uppercase tracking-[0.16em] ${
-                        tier.featured ? 'text-[#EEF1DA]/70' : 'text-[#0B0B0C]/60'
-                      }`}
-                    >
-                      / {tier.cadence}
-                    </span>
-                  </div>
-
-                  <p
-                    className={`font-body-lg mt-5 ${
-                      tier.featured ? 'text-[#EEF1DA]/80' : 'text-[#0B0B0C]/75'
-                    }`}
-                  >
-                    {tier.description}
-                  </p>
-
-                  <ul className="mt-8 space-y-3.5 border-t border-current/15 pt-6">
-                    {tier.features.map((feat) => (
-                      <li
-                        key={feat}
-                        className="flex items-start gap-3 text-base font-medium"
-                      >
-                        <Check
-                          className={`mt-1 h-4 w-4 shrink-0 ${
-                            tier.featured ? 'text-[#C8B69E]' : 'text-[#C45B3B]'
-                          }`}
-                          strokeWidth={2.5}
-                        />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
+            {/* Left: Live App Preview Frame */}
+            <div className="flex flex-col overflow-hidden rounded-3xl border border-[rgba(11,11,12,0.16)] bg-[#0B0B0C] p-3 shadow-[0_18px_45px_rgba(11,11,12,0.14)] lg:col-span-7">
+              <div className="flex items-center justify-between px-3 pt-1 pb-3">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#C45B3B]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#D99B52]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#7FA68A]" />
+                  <span className="ml-2 font-mono-tabular text-[11px] font-bold uppercase tracking-[0.16em] text-[#EEF1DA]/75">
+                    SPOTTER · AI STUDIO PREVIEW
+                  </span>
                 </div>
+                <span className="rounded-full bg-[#7FA68A]/20 px-3 py-0.5 font-mono-tabular text-[10px] font-bold uppercase tracking-[0.14em] text-[#7FA68A]">
+                  WEBRTC LIVE
+                </span>
+              </div>
+              <div className="relative flex-1 overflow-hidden rounded-2xl">
+                <img
+                  src="/media/spotter-session.jpg"
+                  alt="SPOTTER AI Studio live pose tracking interface"
+                  className="h-full min-h-[280px] w-full object-cover opacity-85"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0B0C]/90 via-transparent to-transparent" />
+                <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-end justify-between gap-4">
+                  <div className="rounded-2xl border border-[rgba(244,241,234,0.16)] bg-[#0B0B0C]/85 px-4 py-3 backdrop-blur-md">
+                    <p className="font-mono-tabular text-[10px] font-bold uppercase tracking-[0.16em] text-[#C8B69E]">
+                      AI COACH CUE
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-[#EEF1DA]">
+                      “Keep your chest proud—full depth verified.”
+                    </p>
+                  </div>
+                  <div className="flex gap-2.5">
+                    <div className="rounded-2xl border border-[rgba(244,241,234,0.16)] bg-[#0B0B0C]/85 px-4 py-2.5 text-center backdrop-blur-md">
+                      <span className="block font-mono-tabular text-[10px] uppercase tracking-[0.12em] text-[#EEF1DA]/60">
+                        SET
+                      </span>
+                      <span className="font-mono-tabular text-xl font-bold text-[#EEF1DA]">
+                        2/3
+                      </span>
+                    </div>
+                    <div className="rounded-2xl border border-[rgba(244,241,234,0.16)] bg-[#0B0B0C]/85 px-4 py-2.5 text-center backdrop-blur-md">
+                      <span className="block font-mono-tabular text-[10px] uppercase tracking-[0.12em] text-[#EEF1DA]/60">
+                        REPS
+                      </span>
+                      <span className="font-mono-tabular text-xl font-bold text-[#7FA68A]">
+                        18
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
 
+            {/* Right: Real Backend Feature List + CTAs */}
+            <div className="flex flex-col justify-between gap-6 lg:col-span-5">
+              <div className="grid grid-cols-1 gap-4">
+                {APP_FEATURES.map((feat) => (
+                  <div
+                    key={feat.code}
+                    className="rounded-2xl border border-[rgba(11,11,12,0.14)] bg-[#F6F8EB] p-5"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono-tabular text-xs font-bold text-[#C45B3B]">
+                        {feat.code}
+                      </span>
+                      <h3 className="font-block text-lg text-[#0B0B0C]">
+                        {feat.title}
+                      </h3>
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed text-[#0B0B0C]/75">
+                      {feat.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-3">
                 <WaterLink
-                  to={tier.to}
-                  waterColor={tier.featured ? '#C8B69E' : '#C45B3B'}
-                  className={`mt-10 inline-flex items-center justify-between rounded-full px-6 py-4 text-xs font-extrabold uppercase tracking-[0.2em] transition-colors ${
-                    tier.featured
-                      ? 'bg-[#EEF1DA] text-[#0B0B0C]'
-                      : 'bg-[#0B0B0C] text-[#EEF1DA]'
-                  }`}
+                  to="/studio"
+                  waterColor="#C45B3B"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#0B0B0C] px-6 py-4 text-xs font-extrabold uppercase tracking-[0.2em] text-[#EEF1DA]"
                 >
-                  <span>{tier.cta}</span>
+                  <span>ENTER STUDIO</span>
+                  <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+                </WaterLink>
+                <WaterLink
+                  to="/exercises"
+                  waterColor="#0B0B0C"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[rgba(11,11,12,0.22)] bg-[#F6F8EB] px-6 py-4 text-xs font-extrabold uppercase tracking-[0.2em] text-[#0B0B0C] hover:text-[#EEF1DA]"
+                >
+                  <span>13 EXERCISES</span>
                   <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
                 </WaterLink>
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </section>
