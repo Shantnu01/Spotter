@@ -1,5 +1,6 @@
 
 import asyncio
+from datetime import datetime, timezone
 import os
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
@@ -11,9 +12,18 @@ from .exercises import get_exercises
 from .workouts import start_workout, end_workout, get_active_workout, get_workout_snapshot
 from error.ActiveWorkout import ActiveWorkoutExistsError
 from database.history import get_daily_history
+from database.fitness import get_profile, list_catalog, seed_exercise_catalog, upsert_profile
+from schemas.fitness import FitnessProfileUpdate
+from schemas.recommendations import RecommendationActionRequest
 from schemas.session import SessionRequest, AuthRequest
 from schemas.webrtc import WebRTCOfferRequest
 from schemas.workout import WorkoutPlanRequest
+from .eligibility import filter_eligible_exercises
+from .recommendations import (
+    get_recommendations,
+    get_todays_workout_view,
+    replace_suggestion,
+)
 from .webrtc import accept_offer, close_workout_peer
 from .coach.runner import pop_feedback
 import logging
@@ -32,6 +42,7 @@ logger = logging.getLogger(__name__)
 async def lifespan(app:FastAPI):
   init_pool()
   init_db()
+  seed_exercise_catalog()
   logger.info("DB is ready!")
   yield
   close_pool()
@@ -143,6 +154,75 @@ def list_excersises():
         "exercises": get_exercises(),
         "defaults": {"exercise": "Squats", "sets": 3, "reps_per_set": 10},
     }
+
+
+@app.put("/profile")
+def update_profile(
+    body: FitnessProfileUpdate,
+    session: tuple[str, int] = Depends(require_session),
+):
+    """Validate and save the current user's fitness profile."""
+
+    _, user_id = session
+    return upsert_profile(user_id, body)
+
+
+@app.get("/profile")
+def read_profile(session: tuple[str, int] = Depends(require_session)):
+    """Return the current user's fitness profile or 404 if missing."""
+
+    _, user_id = session
+    profile = get_profile(user_id)
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Fitness profile not found")
+    return profile
+
+
+@app.get("/exercises/eligible")
+def list_eligible_exercises(session: tuple[str, int] = Depends(require_session)):
+    """Return exercises filtered by the current user's restrictions and equipment."""
+
+    _, user_id = session
+    profile = get_profile(user_id)
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Fitness profile not found")
+    return {"exercises": filter_eligible_exercises(profile, list_catalog())}
+
+
+@app.get("/recommendations")
+def read_recommendations(session: tuple[str, int] = Depends(require_session)):
+    _, user_id = session
+    profile = get_profile(user_id)
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Fitness profile not found")
+    today = datetime.now(timezone.utc).date()
+    return get_recommendations(user_id, profile, list_catalog(), get_daily_history(user_id, days=30), today)
+
+
+@app.post("/recommendations/{slot_index}/action")
+def act_on_recommendation(
+    slot_index: int,
+    body: RecommendationActionRequest,
+    session: tuple[str, int] = Depends(require_session),
+):
+    _, user_id = session
+    profile = get_profile(user_id)
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Fitness profile not found")
+    today = datetime.now(timezone.utc).date()
+    try:
+        return replace_suggestion(
+            user_id, slot_index, profile, list_catalog(), get_daily_history(user_id, days=30), today
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/workouts/today")
+def read_todays_workouts(session: tuple[str, int] = Depends(require_session)):
+    _, user_id = session
+    today = datetime.now(timezone.utc).date()
+    return get_todays_workout_view(user_id, today)
 
 
 @app.post("/workouts/{workout_id}/end")

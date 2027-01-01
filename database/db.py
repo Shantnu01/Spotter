@@ -53,4 +53,54 @@ def init_db():
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     expires_at TIMESTAMPTZ NOT NULL);
     CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS fitness_profiles(
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    goals TEXT[] NOT NULL DEFAULT '{}',
+    days_per_week INTEGER NOT NULL DEFAULT 3,
+    minutes_per_session INTEGER NOT NULL DEFAULT 30,
+    equipment TEXT[] NOT NULL DEFAULT '{}',
+    restrictions TEXT[] NOT NULL DEFAULT '{}',
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );""")
+
+    conn.execute("""CREATE TABLE IF NOT EXISTS exercise_catalog(
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    muscle_groups TEXT[] NOT NULL DEFAULT '{}',
+    equipment_required TEXT[] NOT NULL DEFAULT '{}',
+    contraindications TEXT[] NOT NULL DEFAULT '{}',
+    difficulty TEXT NOT NULL DEFAULT 'beginner'
+    );""")
+
+    conn.execute("""CREATE TABLE IF NOT EXISTS daily_recommendations (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    rec_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    daily_mix TEXT[] NOT NULL DEFAULT '{}',
+    suggestions TEXT[] NOT NULL DEFAULT '{}',
+    excluded_names TEXT[] NOT NULL DEFAULT '{}',
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, rec_date)
+);""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS enrollments (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    plan_name TEXT NOT NULL,
+    start_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    status TEXT NOT NULL DEFAULT 'active'
+);""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS scheduled_workouts (
+    id SERIAL PRIMARY KEY,
+    enrollment_id INTEGER NOT NULL REFERENCES enrollments(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    scheduled_date DATE NOT NULL,
+    day_number INTEGER NOT NULL,
+    exercise_name TEXT NOT NULL,
+    target_sets INTEGER NOT NULL,
+    target_reps INTEGER NOT NULL,
+    completed BOOLEAN NOT NULL DEFAULT FALSE
+);""")
+    conn.execute("""CREATE INDEX IF NOT EXISTS idx_scheduled_user_date
+ON scheduled_workouts(user_id, scheduled_date);""")
+
+
 

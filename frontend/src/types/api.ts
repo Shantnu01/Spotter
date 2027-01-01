@@ -53,9 +53,7 @@ export interface WorkoutProgress {
 
 export interface WorkoutFormState {
   pose_detected: boolean
-  cue?: string
-  joint_angle?: number
-  symmetry_score?: number
+  [key: string]: unknown
 }
 
 export interface WorkoutSession {
@@ -103,4 +101,61 @@ export interface DailyHistoryEntry {
   reps: number
   sets: number
   time_seconds: number
+}
+
+export interface FitnessProfile {
+  user_id?: number
+  goals: string[]
+  days_per_week: number
+  minutes_per_session: number
+  equipment: string[]
+  restrictions: string[]
+  updated_at?: string
+}
+
+export interface FitnessProfileUpdate {
+  goals: string[]
+  days_per_week: number
+  minutes_per_session: number
+  equipment: string[]
+  restrictions: string[]
+}
+
+export interface CatalogExercise {
+  id?: number
+  name: string
+  muscle_groups: string[]
+  equipment_required: string[]
+  contraindications: string[]
+  difficulty: string
+}
+
+export interface RecommendationsResponse {
+  date: string
+  daily_mix: CatalogExercise[]
+  suggestions: (CatalogExercise | null)[]
+  discovery: CatalogExercise[]
+  weekly_mix: CatalogExercise[]
+}
+
+export interface RecommendationActionRequest {
+  action: 'complete' | 'dismiss'
+}
+
+export interface ScheduledWorkoutItem {
+  scheduled_id: number
+  enrollment_id: number
+  plan_name: string
+  day_number: number
+  exercise: string
+  sets: number
+  reps: number
+  completed: boolean
+}
+
+export interface TodaysWorkoutResponse {
+  date: string
+  total: number
+  completed_count: number
+  items: ScheduledWorkoutItem[]
 }
