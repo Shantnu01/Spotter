@@ -6,7 +6,7 @@ from .base_exercise import BaseExercise
 class BicepsCurlDetector(BaseExercise):
     UP_THRESHOLD = 50
     DOWN_THRESHOLD = 160
-    MIN_VISIBILITY = 0.7
+    MIN_VISIBILITY = 0.55
     ELBOW_DRIFT_TOLERANCE = 0.06
     SWING_THRESHOLD = 15
 
@@ -99,6 +99,7 @@ class BicepsCurlDetector(BaseExercise):
             "elbow_angle": int(elbow_angle),
             "shoulder_status": shoulder_status,
             "swing_status": swing_status,
+            "body_visible": key_landmarks_visible,
         }
 
     def _safe_angle(self, dx, dy) -> float:

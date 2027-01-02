@@ -75,4 +75,37 @@ def list_catalog()->list[dict]:
 
     with get_conn() as conn:
       return  conn.execute("""SELECT * FROM exercise_catalog ORDER BY id;""").fetchall()
+
+
+def save_user_eligibility(user_id: int, rows: list[tuple[str, str, str]]) -> None:
+    """Replace a user's precomputed eligibility rows in one transaction."""
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "DELETE FROM user_exercise_eligibility WHERE user_id = %s",
+                (user_id,),
+            )
+            if rows:
+                cur.executemany(
+                    """
+                    INSERT INTO user_exercise_eligibility
+                        (user_id, exercise_name, status, reason, updated_at)
+                    VALUES (%s, %s, %s, %s, NOW())
+                    """,
+                    [(user_id, name, status, reason) for name, status, reason in rows],
+                )
+
+
+def get_user_eligibility(user_id: int) -> list[dict]:
+    """Return precomputed eligibility statuses for a user."""
+    with get_conn() as conn:
+        return conn.execute(
+            """
+            SELECT exercise_name, status, reason, updated_at
+            FROM user_exercise_eligibility
+            WHERE user_id = %s
+            ORDER BY exercise_name
+            """,
+            (user_id,),
+        ).fetchall()
         

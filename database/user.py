@@ -15,7 +15,7 @@ def get_user(username: str):
    
 
 
-def create_user(username: str,password):
+def create_user(username: str, password: str | None = None):
     with get_conn() as conn:
         cursor = conn.execute(
             "INSERT INTO users (username,password_hash) VALUES (%s , %s ) RETURNING id,username,created_at",

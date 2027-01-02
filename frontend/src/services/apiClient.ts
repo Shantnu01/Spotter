@@ -57,7 +57,7 @@ export class ApiError extends Error {
   }
 }
 
-function buildWebSocketUrl(path: string): string {
+export function buildWebSocketUrl(path: string): string {
   if (/^https?:\/\//i.test(API_BASE_URL)) {
     return `${API_BASE_URL.replace(/^http/i, 'ws')}${path}`
   }

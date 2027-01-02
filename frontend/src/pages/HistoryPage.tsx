@@ -80,7 +80,7 @@ export function HistoryPage() {
                 isLight ? 'text-[#C45B3B]' : 'text-[#C8B69E]'
               }`}
             >
-              GET /workout-history
+              TRAINING ARCHIVE
             </p>
             <h1 className="font-block mt-3 text-[clamp(2.2rem,4.4vw,3.8rem)] leading-[0.92]">
               TRAINING{' '}
@@ -90,14 +90,14 @@ export function HistoryPage() {
             </h1>
           </div>
           <Link
-            to="/studio"
+            to="/exercises"
             className={`inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-xs font-extrabold uppercase tracking-[0.2em] transition-colors ${
               isLight
                 ? 'bg-[#0B0B0C] text-[#EEF1DA] hover:bg-[#C45B3B]'
                 : 'bg-[#F4F1EA] text-[#0B0B0C] hover:bg-[#C8B69E]'
             }`}
           >
-            <span>New Session</span>
+            <span>Browse Libraries</span>
             <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
           </Link>
         </div>
@@ -220,7 +220,7 @@ export function HistoryPage() {
           ) : unauthorized ? (
             <div className="flex flex-col items-center gap-4 p-12 text-center">
               <p className="font-mono-tabular text-xs font-bold uppercase tracking-[0.2em] text-[#C45B3B]">
-                SIGN IN REQUIRED · 401
+                SIGN IN REQUIRED
               </p>
               <p className="max-w-md text-base opacity-80">
                 Sign in or grab a Guest Pass to load your personal verified workout
@@ -248,7 +248,7 @@ export function HistoryPage() {
                 NO WORKOUTS LOGGED YET
               </p>
               <Link
-                to="/studio"
+                to="/exercises"
                 className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs font-extrabold uppercase tracking-[0.2em] ${
                   isLight
                     ? 'bg-[#0B0B0C] text-[#EEF1DA] hover:bg-[#C45B3B]'

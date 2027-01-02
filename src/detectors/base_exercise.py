@@ -26,6 +26,14 @@ class BaseExercise(ABC):
         p = landmarks[idx]
         return (p.x, p.y)
 
+    def smooth_angle(
+        self, prev: float | None, raw: float, alpha: float = 0.35
+    ) -> float:
+        """Apply exponential moving average to reduce frame-to-frame angle jitter."""
+        if prev is None:
+            return raw
+        return alpha * raw + (1.0 - alpha) * prev
+
     @abstractmethod
     def process(self, landmarks):
         pass

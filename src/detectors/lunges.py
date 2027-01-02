@@ -4,7 +4,7 @@ from .base_exercise import BaseExercise
 class LungesDetector(BaseExercise):
     DOWN_THRESHOLD = 100
     UP_THRESHOLD = 160
-    MIN_VISIBILITY = 0.7
+    MIN_VISIBILITY = 0.55
     BALANCE_TOLERANCE = 0.10
 
     LEFT_SHOULDER = 11
@@ -90,4 +90,5 @@ class LungesDetector(BaseExercise):
             "front_knee_angle": int(front_knee_angle),
             "torso_angle": int(torso_angle),
             "balance_status": balance_status,
+            "body_visible": key_landmarks_visible,
         }

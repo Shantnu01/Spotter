@@ -20,7 +20,14 @@ FORM_RULES: dict[str, list[tuple[str, str, str]]] = {
         ("shoulder_status", "ELBOW DRIFTING", "Keep your elbows pinned to your sides."),
         ("swing_status", "SWINGING", "Avoid swinging your torso during the curl."),
     ],
+    "Bicep curls": [
+        ("shoulder_status", "ELBOW DRIFTING", "Keep your elbows pinned to your sides."),
+        ("swing_status", "SWINGING", "Avoid swinging your torso during the curl."),
+    ],
     "Shoulder Press": [
+        ("back_arch_status", "Excessive Arch", "Brace your core and avoid arching your lower back."),
+    ],
+    "Shoulder press": [
         ("back_arch_status", "Excessive Arch", "Brace your core and avoid arching your lower back."),
     ],
     "Romanian deadlifts": [
@@ -45,6 +52,9 @@ def find_form_issue(state: CoachState) -> dict[str, str | None]:
     exercise = state.get("exercise")
     metrics = state.get("metrics", {})
 
+    if metrics.get("pose_detected") is False or metrics.get("body_visible") is False:
+        return {"issue": "Step back so your full body is clearly visible in frame."}
+
     for key, bad_value, message in FORM_RULES.get(exercise, ()):
         if metrics.get(key) == bad_value:
             return {"issue": message}
@@ -58,11 +68,12 @@ def find_form_issue(state: CoachState) -> dict[str, str | None]:
 
 MILESTONE_EVENTS = {
     "workout_started",
+    "body_ready",
     "set_completed",
     "workout_completed",
 }
 
-COOLDOWN_SECONDS=5
+COOLDOWN_SECONDS = 15
 
 def decide_whether_to_speak(state:CoachState)->dict[str,bool]:
     if state["event_type"] in MILESTONE_EVENTS:

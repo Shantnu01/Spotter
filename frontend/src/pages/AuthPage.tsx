@@ -31,7 +31,13 @@ export function AuthPage() {
         navigate('/dashboard')
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Authentication failed')
+      if (err instanceof Error && /already exists/i.test(err.message)) {
+        setError('That username is already taken. Try signing in instead.')
+      } else if (err instanceof Error && /invalid username|password/i.test(err.message)) {
+        setError('Incorrect username or password. Please try again.')
+      } else {
+        setError('Unable to sign you in right now. Please try again in a moment.')
+      }
     } finally {
       setSubmitting(false)
     }
@@ -43,7 +49,7 @@ export function AuthPage() {
         {/* Left: Sportsmanship Identity */}
         <div className="flex flex-col justify-center lg:col-span-5">
           <p className="font-mono-tabular text-xs font-bold uppercase tracking-[0.22em] text-[#C45B3B]">
-            ATHLETE CHECK-IN · LIVE AUTH API
+            ATHLETE CHECK-IN
           </p>
           <h1 className="font-block mt-3 text-[clamp(2.4rem,5vw,4rem)] leading-[0.94]">
             STEP ON THE FLOOR.
@@ -56,7 +62,7 @@ export function AuthPage() {
           <div className="mt-8 space-y-3 border-t border-[rgba(11,11,12,0.14)] pt-6 text-xs font-bold uppercase tracking-[0.14em] text-[#0B0B0C]/70">
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="h-4 w-4 text-[#C45B3B]" />
-              <span>POST /AUTH/REGISTER &amp; /AUTH/LOGIN</span>
+              <span>PRIVATE &amp; SECURE ATHLETE SESSIONS</span>
             </div>
           </div>
         </div>

@@ -30,10 +30,10 @@ def test_cooldown_and_milestone():
         during_cooldown = run_coach_event("s1", "frame_metrics", "Push-ups", ISSUE_METRICS, now=12.0)
         assert during_cooldown["should_speak"] is False
 
-        after_cooldown = run_coach_event("s1", "frame_metrics", "Push-ups", ISSUE_METRICS, now=16.0)
+        after_cooldown = run_coach_event("s1", "frame_metrics", "Push-ups", ISSUE_METRICS, now=26.0)
         assert after_cooldown["should_speak"] is True
 
-        milestone = run_coach_event("s1", "set_completed", "Push-ups", {}, now=17.0)
+        milestone = run_coach_event("s1", "set_completed", "Push-ups", {}, now=27.0)
         assert milestone["should_speak"] is True
 
 

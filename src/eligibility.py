@@ -71,3 +71,22 @@ def filter_eligible_exercises(profile: dict, catalog: list[dict]) -> list[dict]:
             continue
         eligible.append(ex)
     return eligible
+
+
+def evaluate_catalog_eligibility(
+    profile: dict, catalog: list[dict]
+) -> list[tuple[str, str, str]]:
+    """Build (exercise_name, status, reason) rows for user_exercise_eligibility."""
+    user_equipment = set(profile.get("equipment", []))
+    rows: list[tuple[str, str, str]] = []
+    for ex in catalog:
+        warnings = get_exercise_warnings(profile, ex)
+        if warnings:
+            rows.append((ex["name"], "restricted", "; ".join(warnings)))
+            continue
+        missing_eq = sorted(set(ex.get("equipment_required", [])) - user_equipment)
+        if missing_eq:
+            rows.append((ex["name"], "warning", f"Missing equipment: {', '.join(missing_eq)}"))
+            continue
+        rows.append((ex["name"], "safe", "Eligible based on your profile"))
+    return rows

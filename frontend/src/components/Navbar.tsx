@@ -31,7 +31,7 @@ const PUBLIC_MENU_ITEMS = [
   {
     index: '02',
     label: 'EXERCISES',
-    subtitle: 'All 13 Calibrated Backend Detectors',
+    subtitle: 'All 10 Structured Workout Libraries',
     to: '/exercises',
     image: '/media/squat.jpg',
     soon: false,
@@ -74,7 +74,7 @@ const AUTH_MENU_ITEMS = [
   {
     index: '02',
     label: 'EXERCISES',
-    subtitle: 'All 13 Calibrated Backend Detectors',
+    subtitle: 'All 10 Structured Workout Libraries',
     to: '/exercises',
     image: '/media/squat.jpg',
     soon: false,
@@ -226,7 +226,12 @@ export function Navbar() {
             }`}
           >
             {navTabs.map((tab) => {
-              const isActive = pathname === tab.to
+              const isActive =
+                tab.to === '/'
+                  ? pathname === '/' || pathname === '/dashboard'
+                  : tab.to === '/exercises'
+                    ? pathname.startsWith('/exercises')
+                    : pathname === tab.to
               const isHash = tab.to.startsWith('/#')
               return isHash ? (
                 <button

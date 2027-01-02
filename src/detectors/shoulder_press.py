@@ -4,7 +4,7 @@ from .base_exercise import BaseExercise
 class ShoulderPressDetector(BaseExercise):
     UP_THRESHOLD = 160
     DOWN_THRESHOLD = 90
-    MIN_VISIBILITY = 0.7
+    MIN_VISIBILITY = 0.55
 
     LEFT_SHOULDER = 11
     LEFT_ELBOW = 13
@@ -88,4 +88,5 @@ class ShoulderPressDetector(BaseExercise):
             "elbow_angle": int(elbow_angle),
             "extension_status": extension_status,
             "back_arch_status": back_arch_status,
+            "body_visible": key_landmarks_visible,
         }

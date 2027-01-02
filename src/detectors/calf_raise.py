@@ -4,7 +4,7 @@ from .base_exercise import BaseExercise
 class CalfRaiseDetector(BaseExercise):
     UP_THRESHOLD = 0.035
     DOWN_THRESHOLD = 0.015
-    MIN_VISIBILITY = 0.7
+    MIN_VISIBILITY = 0.55
 
     LEFT_HEEL = 29
     RIGHT_HEEL = 30
@@ -52,4 +52,5 @@ class CalfRaiseDetector(BaseExercise):
             "reps": self.reps,
             "heel_lift": round(heel_lift, 3),
             "raise_status": raise_status,
+            "body_visible": key_landmarks_visible,
         }

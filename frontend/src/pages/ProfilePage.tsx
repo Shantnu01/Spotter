@@ -83,7 +83,7 @@ export function ProfilePage() {
       } else if (err instanceof ApiError && err.status === 401) {
         setSession(null)
       } else {
-        setError(err instanceof Error ? err.message : 'Unable to load profile')
+        setError('Unable to load your profile right now. Please try again.')
       }
     } finally {
       setLoading(false)
@@ -116,10 +116,10 @@ export function ProfilePage() {
         equipment: splitCsv(equipmentInput),
         restrictions: splitCsv(restrictionsInput),
       })
-      setNotice('Fitness profile saved to backend.')
+      setNotice('Fitness profile saved.')
       await loadAll()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not save profile')
+    } catch {
+      setError('Could not save your profile. Please check your entries and try again.')
     } finally {
       setSaving(false)
     }
@@ -135,8 +135,8 @@ export function ProfilePage() {
           ? 'Marked recommendation completed.'
           : 'Replaced recommendation suggestion.',
       )
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Action failed')
+    } catch {
+      setError('Could not update that suggestion right now. Please try again.')
     }
   }
 
@@ -179,7 +179,7 @@ export function ProfilePage() {
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[rgba(11,11,12,0.14)] pb-8">
           <div>
             <p className="font-mono-tabular text-xs font-bold uppercase tracking-[0.22em] text-[#C45B3B]">
-              ATHLETE PROFILE · GET/PUT /PROFILE
+              ATHLETE PROFILE
             </p>
             <h1 className="font-block mt-3 flex flex-wrap items-center gap-3 text-[clamp(2.2rem,5vw,4rem)] leading-[0.94]">
               <span>@{session.username}</span>
@@ -211,7 +211,7 @@ export function ProfilePage() {
 
         {loading ? (
           <p className="mt-12 text-center font-mono-tabular text-xs font-bold uppercase tracking-[0.2em] opacity-60">
-            Loading profile data from backend...
+            Loading your profile...
           </p>
         ) : (
           <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -226,10 +226,11 @@ export function ProfilePage() {
 
               <form onSubmit={handleSaveProfile} className="mt-6 space-y-4">
                 <div>
-                  <label className="font-mono-tabular block text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B0B0C]/70">
+                  <label htmlFor="profile-goals" className="font-mono-tabular block text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B0B0C]/70">
                     Goals (comma-separated)
                   </label>
                   <input
+                    id="profile-goals"
                     type="text"
                     required
                     value={goalsInput}
@@ -241,10 +242,11 @@ export function ProfilePage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="font-mono-tabular block text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B0B0C]/70">
+                    <label htmlFor="profile-days" className="font-mono-tabular block text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B0B0C]/70">
                       Days / Week (1–7)
                     </label>
                     <input
+                      id="profile-days"
                       type="number"
                       min={1}
                       max={7}
@@ -255,10 +257,11 @@ export function ProfilePage() {
                     />
                   </div>
                   <div>
-                    <label className="font-mono-tabular block text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B0B0C]/70">
+                    <label htmlFor="profile-minutes" className="font-mono-tabular block text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B0B0C]/70">
                       Minutes (10–180)
                     </label>
                     <input
+                      id="profile-minutes"
                       type="number"
                       min={10}
                       max={180}
@@ -271,10 +274,11 @@ export function ProfilePage() {
                 </div>
 
                 <div>
-                  <label className="font-mono-tabular block text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B0B0C]/70">
+                  <label htmlFor="profile-equipment" className="font-mono-tabular block text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B0B0C]/70">
                     Equipment (comma-separated)
                   </label>
                   <input
+                    id="profile-equipment"
                     type="text"
                     value={equipmentInput}
                     onChange={(e) => setEquipmentInput(e.target.value)}
@@ -284,10 +288,11 @@ export function ProfilePage() {
                 </div>
 
                 <div>
-                  <label className="font-mono-tabular block text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B0B0C]/70">
+                  <label htmlFor="profile-restrictions" className="font-mono-tabular block text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B0B0C]/70">
                     Restrictions / Injuries (optional)
                   </label>
                   <input
+                    id="profile-restrictions"
                     type="text"
                     value={restrictionsInput}
                     onChange={(e) => setRestrictionsInput(e.target.value)}
@@ -332,7 +337,7 @@ export function ProfilePage() {
                     TODAY&apos;S RECOMMENDATIONS
                   </span>
                   <span className="font-mono-tabular text-[11px] font-bold uppercase tracking-[0.14em] text-[#0B0B0C]/55">
-                    GET /RECOMMENDATIONS
+                    3 daily slots
                   </span>
                 </div>
 
@@ -408,7 +413,7 @@ export function ProfilePage() {
                     ELIGIBLE EXERCISES ({eligible.length})
                   </span>
                   <span className="font-mono-tabular text-[11px] font-bold uppercase tracking-[0.14em] text-[#0B0B0C]/55">
-                    GET /EXERCISES/ELIGIBLE
+                    Filtered for you
                   </span>
                 </div>
 

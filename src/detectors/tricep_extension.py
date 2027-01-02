@@ -5,7 +5,7 @@ class TricepExtensionDetector(BaseExercise):
     DOWN_THRESHOLD = 75
     UP_THRESHOLD = 155
     ELBOW_DRIFT_TOLERANCE = 0.12
-    MIN_VISIBILITY = 0.7
+    MIN_VISIBILITY = 0.55
 
     LEFT_SHOULDER = 11
     RIGHT_SHOULDER = 12
@@ -67,4 +67,5 @@ class TricepExtensionDetector(BaseExercise):
             "reps": self.reps,
             "elbow_angle": int(elbow_angle),
             "elbow_status": elbow_status,
+            "body_visible": key_landmarks_visible,
         }

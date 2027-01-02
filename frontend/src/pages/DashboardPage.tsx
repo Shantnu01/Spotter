@@ -158,8 +158,8 @@ export function DashboardPage() {
           ? 'Marked complete and loaded your next suggestion.'
           : 'Swapped that slot with a fresh recommendation.',
       )
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not update suggestion')
+    } catch {
+      setError('Could not update that suggestion right now. Please try again.')
     } finally {
       setActingSlot(null)
     }

@@ -2,9 +2,9 @@ from .base_exercise import BaseExercise
 
 
 class SquatDetector(BaseExercise):
-    DOWN_THRESHOLD = 100
-    UP_THRESHOLD = 160
-    MIN_VISIBILITY = 0.7
+    DOWN_THRESHOLD = 120
+    UP_THRESHOLD = 155
+    MIN_VISIBILITY = 0.55
 
     LEFT_HIP = 23
     LEFT_KNEE = 25
@@ -17,10 +17,12 @@ class SquatDetector(BaseExercise):
 
     def __init__(self):
         super().__init__()
+        self._smooth_knee: float | None = None
 
     def reset(self):
         self.reps = 0
         self.stage = None
+        self._smooth_knee = None
 
     def process(self, landmarks) -> dict:
         left_vis = landmarks[self.LEFT_KNEE].visibility
@@ -41,11 +43,13 @@ class SquatDetector(BaseExercise):
                 self.RIGHT_SHOULDER,
             )
 
-        knee_angle = self.calculate_angle(
+        raw_knee_angle = self.calculate_angle(
             self.get_point(landmarks, hip_idx),
             self.get_point(landmarks, knee_idx),
             self.get_point(landmarks, ankle_idx),
         )
+        knee_angle = self.smooth_angle(self._smooth_knee, raw_knee_angle)
+        self._smooth_knee = knee_angle
 
         back_angle = self.calculate_angle(
             self.get_point(landmarks, shoulder_idx),
@@ -79,4 +83,5 @@ class SquatDetector(BaseExercise):
             "knee_angle": int(knee_angle),
             "back_angle": int(back_angle),
             "depth_status": depth_status,
+            "body_visible": key_landmark_visible,
         }

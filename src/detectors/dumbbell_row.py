@@ -4,7 +4,7 @@ from .base_exercise import BaseExercise
 class DumbbellRowDetector(BaseExercise):
     UP_THRESHOLD = 90
     DOWN_THRESHOLD = 150
-    MIN_VISIBILITY = 0.7
+    MIN_VISIBILITY = 0.55
 
     LEFT_SHOULDER = 11
     RIGHT_SHOULDER = 12
@@ -67,4 +67,5 @@ class DumbbellRowDetector(BaseExercise):
             "reps": self.reps,
             "elbow_angle": int(elbow_angle),
             "pull_status": pull_status,
+            "body_visible": key_landmarks_visible,
         }

@@ -4,12 +4,14 @@ from .nodes import decide_whether_to_speak, find_form_issue, route_feedback
 from .state import CoachState
 from .prompts import feedback_prompt,end_prompt
 from langchain_groq import  ChatGroq
+from langchain_ollama import ChatOllama
 from dotenv import load_dotenv
 load_dotenv()
 from .nodes import MILESTONE_EVENTS
-model=ChatGroq(
+fallback_model = ChatOllama(model="qwen2.5:7b")
+model = ChatGroq(
     model="openai/gpt-oss-120b"
-)
+).with_fallbacks([fallback_model])
 from langchain_core.output_parsers import StrOutputParser
 from io import BytesIO
 import logging

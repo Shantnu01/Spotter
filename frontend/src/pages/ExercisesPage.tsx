@@ -126,7 +126,7 @@ export function ExercisesPage() {
                 <div className="flex items-center gap-4 font-mono-tabular text-[11px] font-bold uppercase tracking-[0.1em] text-[#0B0B0C]/65">
                   <span className="inline-flex items-center gap-1">
                     <Dumbbell className="h-3.5 w-3.5 text-[#C45B3B]" />
-                    {lib.exerciseIds.length} lifts
+                    {lib.exerciseIds.length} {lib.exerciseIds.length === 1 ? 'lift' : 'lifts'}
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <Calendar className="h-3.5 w-3.5 text-[#C45B3B]" />

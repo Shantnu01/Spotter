@@ -2,6 +2,8 @@
 import asyncio
 from datetime import datetime, timezone
 import os
+from types import SimpleNamespace
+from pydantic import ValidationError
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
@@ -9,23 +11,42 @@ from database.db import init_pool , close_pool,init_db
 from database.user import get_user, create_user, hash_password, verify_password
 from .session import get_session_user, create_session, delete_session
 from .exercises import get_exercises
-from .workouts import start_workout, end_workout, get_active_workout, get_workout_snapshot
+from .workouts import (
+    apply_metrics,
+    end_workout,
+    get_active_workout,
+    get_workout_snapshot,
+    set_pose_not_detected,
+    start_workout,
+)
 from error.ActiveWorkout import ActiveWorkoutExistsError
 from database.history import get_daily_history
-from database.fitness import get_profile, list_catalog, seed_exercise_catalog, upsert_profile
+from database.fitness import (
+    get_profile,
+    get_user_eligibility,
+    list_catalog,
+    save_user_eligibility,
+    seed_exercise_catalog,
+    upsert_profile,
+)
+from schemas.assistant import AssistantApprovalRequest, AssistantChatRequest
 from schemas.fitness import FitnessProfileUpdate
 from schemas.recommendations import RecommendationActionRequest
 from schemas.session import SessionRequest, AuthRequest
 from schemas.webrtc import WebRTCOfferRequest
-from schemas.workout import WorkoutPlanRequest
-from .eligibility import filter_eligible_exercises
+from schemas.workout import LandmarkFrame, WorkoutPlanRequest
+from .eligibility import evaluate_catalog_eligibility, filter_eligible_exercises
 from .recommendations import (
     get_recommendations,
     get_todays_workout_view,
     replace_suggestion,
 )
 from .webrtc import accept_offer, close_workout_peer
-from .coach.runner import pop_feedback
+from langchain_core.messages import HumanMessage
+from langgraph.types import Command
+from .assistant.orchestrator import close_orchestrator, get_orchestrator, init_orchestrator
+from .coach.runner import enqueue_coach_event, pop_feedback
+from .detectors import get_detector
 import logging
 
 
@@ -43,8 +64,10 @@ async def lifespan(app:FastAPI):
   init_pool()
   init_db()
   seed_exercise_catalog()
+  init_orchestrator()
   logger.info("DB is ready!")
   yield
+  close_orchestrator()
   close_pool()
   logger.info("DB is closed!")
 
@@ -164,7 +187,9 @@ def update_profile(
     """Validate and save the current user's fitness profile."""
 
     _, user_id = session
-    return upsert_profile(user_id, body)
+    profile = upsert_profile(user_id, body)
+    save_user_eligibility(user_id, evaluate_catalog_eligibility(profile, list_catalog()))
+    return profile
 
 
 @app.get("/profile")
@@ -187,6 +212,14 @@ def list_eligible_exercises(session: tuple[str, int] = Depends(require_session))
     if profile is None:
         raise HTTPException(status_code=404, detail="Fitness profile not found")
     return {"exercises": filter_eligible_exercises(profile, list_catalog())}
+
+
+@app.get("/exercises/eligibility")
+def read_user_eligibility(session: tuple[str, int] = Depends(require_session)):
+    """Return precomputed eligibility rows for the current user."""
+
+    _, user_id = session
+    return {"eligibility": get_user_eligibility(user_id)}
 
 
 @app.get("/recommendations")
@@ -262,6 +295,92 @@ async def on_webrtc(
     return await accept_offer(body.sdp, token, workout_id, worker["plan"]["exercise"])
 
 
+@app.websocket("/workouts/{workout_id}/landmarks")
+async def workout_landmarks(websocket: WebSocket, workout_id: str) -> None:
+    """Receive compact browser-computed pose landmarks and score reps server-side."""
+    token = websocket.cookies.get("session_token")
+    if token is None:
+        await websocket.close(code=1008)
+        return
+
+    user_id = get_session_user(token)
+    if user_id is None:
+        await websocket.close(code=1008)
+        return
+
+    worker = get_active_workout(token, workout_id)
+    if worker is None:
+        await websocket.close(code=1008)
+        return
+
+    exercise = worker["plan"]["exercise"]
+    detector = get_detector(exercise)
+    await websocket.accept()
+    body_ready_sent = False
+    missing_frames = 0
+    try:
+        while True:
+            raw = await websocket.receive_json()
+            try:
+                frame = LandmarkFrame.model_validate(raw)
+            except ValidationError:
+                await websocket.send_json({"type": "error", "detail": "Invalid landmark frame"})
+                continue
+
+            if frame.landmarks is None:
+                missing_frames += 1
+                set_pose_not_detected(token, workout_id)
+                if missing_frames >= 24:
+                    enqueue_coach_event(
+                        workout_id=workout_id,
+                        event_type="frame_metrics",
+                        exercise=exercise,
+                        metrics={"pose_detected": False, "body_visible": False},
+                    )
+                continue
+
+            lms = [SimpleNamespace(x=p.x, y=p.y, visibility=p.visibility) for p in frame.landmarks]
+            metrics = detector.process(lms)
+            form = {
+                "pose_detected": True,
+                **{k: v for k, v in metrics.items() if k != "reps"},
+            }
+            updated = apply_metrics(token, workout_id, metrics["reps"], form=form)
+            if updated is None:
+                await websocket.close(code=1000)
+                return
+
+            body_visible = bool(form.get("body_visible", True))
+            if body_visible:
+                missing_frames = 0
+                if not body_ready_sent:
+                    body_ready_sent = True
+                    enqueue_coach_event(
+                        workout_id=workout_id,
+                        event_type="body_ready",
+                        exercise=exercise,
+                        metrics=form,
+                    )
+                else:
+                    enqueue_coach_event(
+                        workout_id=workout_id,
+                        event_type="frame_metrics",
+                        exercise=exercise,
+                        metrics=form,
+                    )
+            else:
+                missing_frames += 1
+                if missing_frames >= 24:
+                    enqueue_coach_event(
+                        workout_id=workout_id,
+                        event_type="frame_metrics",
+                        exercise=exercise,
+                        metrics=form,
+                    )
+    except WebSocketDisconnect:
+        return
+
+
 @app.websocket("/workouts/{workout_id}/events")
 async def workout_events(websocket: WebSocket, workout_id: str) -> None:
     token = websocket.cookies.get("session_token")
@@ -311,5 +430,56 @@ async def workout_events(websocket: WebSocket, workout_id: str) -> None:
                 await websocket.send_json(msg)
     except WebSocketDisconnect:
         return
+
+
+def _format_assistant_response(thread_id: str, result: dict) -> dict:
+    interrupts = result.get("__interrupt__")
+    if interrupts:
+        pending = interrupts[0]
+        return {
+            "status": "awaiting_input",
+            "thread_id": thread_id,
+            "interrupt": getattr(pending, "value", pending),
+        }
+    return {
+        "status": "completed",
+        "thread_id": thread_id,
+        "reply": result.get("reply", ""),
+        "plan_result": result.get("plan_result"),
+    }
+
+
+@app.post("/assistant/chat")
+def assistant_chat(
+    body: AssistantChatRequest,
+    session: tuple[str, int] = Depends(require_session),
+):
+    """Send a message to the scoped multi-agent fitness assistant."""
+    _, user_id = session
+    thread_id = f"user:{user_id}"
+    config = {"configurable": {"user_id": user_id, "thread_id": thread_id}}
+    result = get_orchestrator().invoke(
+        {"messages": [HumanMessage(content=body.message)]},
+        config=config,
+    )
+    return _format_assistant_response(thread_id, result)
+
+
+@app.post("/assistant/approve")
+def assistant_approve(
+    body: AssistantApprovalRequest,
+    session: tuple[str, int] = Depends(require_session),
+):
+    """Resume a paused planner interrupt strictly for the authenticated user's thread."""
+    _, user_id = session
+    if body.thread_id != f"user:{user_id}":
+        raise HTTPException(status_code=403, detail="Forbidden thread access")
+
+    config = {"configurable": {"user_id": user_id, "thread_id": body.thread_id}}
+    result = get_orchestrator().invoke(
+        Command(resume=body.approved),
+        config=config,
+    )
+    return _format_assistant_response(body.thread_id, result)
     
 

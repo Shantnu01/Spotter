@@ -101,6 +101,16 @@ def init_db():
 );""")
     conn.execute("""CREATE INDEX IF NOT EXISTS idx_scheduled_user_date
 ON scheduled_workouts(user_id, scheduled_date);""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS user_exercise_eligibility (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    exercise_name TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('safe', 'warning', 'restricted')),
+    reason TEXT NOT NULL DEFAULT '',
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, exercise_name)
+);""")
+    conn.execute("""ALTER  TABLE enrollments ADD COLUMN IF NOT EXISTS approval_key TEXT UNIQUE;""")
+    
 
 
 

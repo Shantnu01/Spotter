@@ -18,9 +18,9 @@ import { useTheme } from '../context/ThemeContext'
 import { MOVEMENTS } from '../data/movements'
 import { ApiError, apiClient } from '../services/apiClient'
 import {
-  connectWorkoutWebRTC,
-  type WorkoutWebRTCConnection,
-} from '../services/webrtcClient'
+  connectBrowserPose,
+  type BrowserPoseConnection,
+} from '../services/poseClient'
 import type {
   CoachFeedbackEvent,
   ExerciseName,
@@ -104,14 +104,16 @@ export function StudioPage() {
   const [cameraActive, setCameraActive] = useState(false)
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const remoteStreamRef = useRef<MediaStream | null>(null)
   const unsubRef = useRef<(() => void) | null>(null)
-  const rtcRef = useRef<WorkoutWebRTCConnection | null>(null)
+  const rtcRef = useRef<BrowserPoseConnection | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const audioQueueRef = useRef<string[]>([])
   const isPlayingAudioRef = useRef(false)
   const activeWorkoutIdRef = useRef<string | null>(null)
+  const startingRef = useRef(false)
   const voiceEnabledRef = useRef(true)
   const [audioStatus, setAudioStatus] = useState<'idle' | 'playing' | 'blocked' | 'no-audio'>('idle')
 
@@ -323,14 +325,17 @@ export function StudioPage() {
   }
 
   async function handleStartWorkout() {
+    if (startingRef.current || workout) return
+    startingRef.current = true
     setStudioError(null)
     setLastEndedSummary(null)
     setCoachText(null)
     setFormMetrics({ pose_detected: false })
 
-    // Ensure camera is active BEFORE starting a backend workout
+    // Ensure camera is active BEFORE starting a workout session
     const camStream = streamRef.current ?? (await ensureCameraStream())
     if (!camStream) {
+      startingRef.current = false
       return
     }
 
@@ -374,46 +379,46 @@ export function StudioPage() {
         handleCoachFeedback,
       )
 
-      if (!apiClient.isMockMode) {
+      if (!apiClient.isMockMode && videoRef.current) {
         setWebrtcStatus('connecting')
         try {
           rtcRef.current?.close()
-          rtcRef.current = await connectWorkoutWebRTC(
+          rtcRef.current = await connectBrowserPose(
             active.workout_id,
-            camStream,
-            (remoteStream) => {
-              remoteStreamRef.current = remoteStream
-              if (videoRef.current) {
-                videoRef.current.srcObject = remoteStream
-                void videoRef.current.play().catch(() => undefined)
-              }
-              setWebrtcStatus('live')
-            },
+            videoRef.current,
+            canvasRef.current,
             (state) => {
-              if (state === 'connected') {
+              if (state === 'live') {
                 setWebrtcStatus('live')
-              } else if (state === 'failed' || state === 'disconnected') {
+              } else {
+                console.error('[Studio] Landmark stream disconnected')
                 setWebrtcStatus('failed')
                 setStudioError(
-                  `WebRTC connection ${state}. Make sure FastAPI is running on port 8000 with aiortc enabled.`,
+                  'Live tracking disconnected. Please end this session and start again.',
                 )
               }
             },
           )
         } catch (rtcErr) {
+          console.error('[Studio] Live tracking connection failed:', rtcErr)
           setWebrtcStatus('failed')
-          const detail = rtcErr instanceof Error ? rtcErr.message : String(rtcErr)
           setStudioError(
-            `WebRTC pose stream failed to connect: ${detail}. Showing local camera preview only — landmarks will not draw until WebRTC connects.`,
+            'Live pose tracking could not connect right now. Your camera preview is still active.',
           )
         }
       }
     } catch (err) {
+      console.error('[Studio] Could not start workout:', err)
       setWsConnected(false)
       if (err instanceof ApiError && err.status === 401) {
         setSession(null)
+      } else if (err instanceof ApiError && err.status === 409) {
+        setStudioError('A previous workout is still wrapping up. Please wait a second and try again.')
+      } else {
+        setStudioError('Could not start your workout right now. Please try again.')
       }
-      setStudioError(err instanceof Error ? err.message : 'Could not start workout')
+    } finally {
+      startingRef.current = false
     }
   }
 
@@ -445,7 +450,8 @@ export function StudioPage() {
       setFormMetrics({ pose_detected: false })
       setFormCue('Session archived to Training Log')
     } catch (err) {
-      setStudioError(err instanceof Error ? err.message : 'Could not end workout')
+      console.error('[Studio] Could not end workout:', err)
+      setStudioError('Could not save your session end state. Please try again.')
     }
   }
 
@@ -500,18 +506,18 @@ export function StudioPage() {
                 }`}
               >
                 {backendStatus === 'mock'
-                  ? 'Mock Engine'
+                  ? 'Demo Mode'
                   : backendStatus === 'online'
                     ? webrtcStatus === 'live'
-                      ? 'WebRTC AI Stream Live'
+                      ? 'AI Tracking Live'
                       : webrtcStatus === 'connecting'
-                        ? 'Connecting WebRTC...'
+                        ? 'Connecting Camera...'
                         : webrtcStatus === 'failed'
-                          ? 'WebRTC Failed'
-                          : 'Backend Online'
+                          ? 'Tracking Offline'
+                          : 'Ready'
                     : backendStatus === 'offline'
-                      ? 'Backend Offline'
-                      : 'Checking Backend...'}
+                      ? 'Service Unavailable'
+                      : 'Connecting...'}
               </span>
               <button
                 type="button"
@@ -603,15 +609,19 @@ export function StudioPage() {
             <div className="lg:col-span-8">
               <div className="relative min-h-[290px] w-full overflow-hidden rounded-2xl border border-[rgba(244,241,234,0.14)] bg-[#141416] sm:min-h-0 sm:aspect-[16/10]">
                 {cameraActive ? (
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    playsInline
-                    muted
-                    className={`h-full w-full object-cover ${
-                      webrtcStatus === 'live' ? '' : '-scale-x-100'
-                    }`}
-                  />
+                  <>
+                    <video
+                      ref={videoRef}
+                      autoPlay
+                      playsInline
+                      muted
+                      className="h-full w-full -scale-x-100 object-cover"
+                    />
+                    <canvas
+                      ref={canvasRef}
+                      className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover"
+                    />
+                  </>
                 ) : (
                   <img
                     src={selectedSpec.image}
@@ -833,19 +843,19 @@ export function StudioPage() {
                   </div>
                 </div>
 
-                {/* Live Backend Detector Metrics */}
+                {/* Live Form Metrics */}
                 <div className="mt-5 border-t border-[rgba(11,11,12,0.1)] pt-4">
                   <p className="font-mono-tabular text-[10px] font-bold uppercase tracking-[0.16em] text-[#0B0B0C]/55">
-                    Live Backend Metrics
+                    Live Form Metrics
                   </p>
                   {liveMetricEntries.length === 0 ? (
                     <p className="mt-2 text-xs text-[#0B0B0C]/60">
                       {!workout
                         ? 'Start the workout to begin receiving live pose metrics.'
                         : webrtcStatus === 'connecting'
-                          ? 'Connecting WebRTC pose stream...'
+                          ? 'Connecting live tracking stream...'
                           : webrtcStatus === 'failed'
-                            ? 'WebRTC stream failed — check the error message below the video.'
+                            ? 'Live tracking is unavailable — check the message below the video.'
                             : 'Stream connected — step back so your full body is visible in frame.'}
                     </p>
                   ) : (
@@ -877,7 +887,7 @@ export function StudioPage() {
                   >
                     <div className="mb-1 flex items-center justify-between gap-2">
                       <span className="font-mono-tabular text-[10px] font-bold uppercase tracking-[0.16em] text-[#C45B3B]">
-                        AI Coach (Live Backend)
+                        AI Coach
                       </span>
                       {audioStatus === 'blocked' && (
                         <button

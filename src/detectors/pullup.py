@@ -4,7 +4,7 @@ from .base_exercise import BaseExercise
 class PullUpDetector(BaseExercise):
     HANG_THRESHOLD = 160
     UP_THRESHOLD = 90
-    MIN_VISIBILITY = 0.7
+    MIN_VISIBILITY = 0.55
 
     NOSE = 0
     LEFT_SHOULDER = 11
@@ -63,4 +63,5 @@ class PullUpDetector(BaseExercise):
             "reps": self.reps,
             "elbow_angle": int(elbow_angle),
             "stage": self.stage,
+            "body_visible": key_landmarks_visible,
         }

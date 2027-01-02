@@ -4,7 +4,7 @@ from .base_exercise import BaseExercise
 class GluteBridgeDetector(BaseExercise):
     DOWN_THRESHOLD = 125
     UP_THRESHOLD = 165
-    MIN_VISIBILITY = 0.7
+    MIN_VISIBILITY = 0.55
 
     LEFT_SHOULDER = 11
     RIGHT_SHOULDER = 12
@@ -67,4 +67,5 @@ class GluteBridgeDetector(BaseExercise):
             "reps": self.reps,
             "hip_angle": int(hip_angle),
             "lockout_status": lockout_status,
+            "body_visible": key_landmarks_visible,
         }

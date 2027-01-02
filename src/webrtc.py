@@ -147,14 +147,22 @@ async def accept_offer(
       return image
 
 
+  video_attached = False
+
+  def _attach_video_track(track) -> None:
+    nonlocal video_attached
+    if not video_attached:
+      video_attached = True
+      peer.addTrack(WorkoutVideoTrack(track, process_frame))
+      @track.on("ended")
+      def on_ended():
+        asyncio.create_task(cleanup())
+
 #call on event when there is incoming media track
   @peer.on("track")
   async def on_track(track):
     if track.kind == "video":
-      peer.addTrack(WorkoutVideoTrack(track, process_frame))
-      @track.on("ended")
-      def on_ended():
-            asyncio.create_task(cleanup())
+      _attach_video_track(track)
 
   @peer.on("connectionstatechange")
   async def on_connection_state_change():
@@ -165,13 +173,25 @@ async def accept_offer(
     await peer.setRemoteDescription(
       RTCSessionDescription(sdp=sdp,type="offer") #browser offer
     )
+    for transceiver in peer.getTransceivers():
+      if transceiver.kind == "video" and transceiver.receiver.track is not None:
+        transceiver.direction = "sendrecv"
+        _attach_video_track(transceiver.receiver.track)
     answer = await peer.createAnswer()
     await peer.setLocalDescription(answer)
   except Exception:
     await cleanup()
     raise
 
+  sdp_answer = peer.localDescription.sdp
+  # Drop IPv6 candidates when using loopback/LAN without TURN so browsers don't stall on unroutable IPv6
+  filtered_lines = []
+  for line in sdp_answer.splitlines():
+    if line.startswith("a=candidate:") and ":" in line.split()[4]:
+      continue
+    filtered_lines.append(line)
+
   return {
-    "sdp":peer.localDescription.sdp,
-    "type":peer.localDescription.type
+    "sdp": "\r\n".join(filtered_lines) + "\r\n",
+    "type": peer.localDescription.type
   }

@@ -5,7 +5,7 @@ class RomanianDeadliftDetector(BaseExercise):
     DOWN_THRESHOLD = 105
     UP_THRESHOLD = 160
     MIN_KNEE_ANGLE = 140
-    MIN_VISIBILITY = 0.7
+    MIN_VISIBILITY = 0.55
 
     LEFT_SHOULDER = 11
     RIGHT_SHOULDER = 12
@@ -80,4 +80,5 @@ class RomanianDeadliftDetector(BaseExercise):
             "hip_angle": int(hip_angle),
             "knee_angle": int(knee_angle),
             "hinge_status": hinge_status,
+            "body_visible": key_landmarks_visible,
         }
